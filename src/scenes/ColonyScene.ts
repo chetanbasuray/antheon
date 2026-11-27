@@ -1,9 +1,10 @@
 import Phaser from 'phaser';
 import { Colony, type Ant, type Pt } from '../sim/colony';
 import { GestureDetector } from '../sim/gestures';
-import type { EventKind, GameEvent, Source } from '../types';
+import type { EraResult, EventKind, GameEvent, Source } from '../types';
 import { BADGE } from '../ui/hud';
-import { H, SKY_H, SURFACE_Y, W } from '../world';
+import { H, monumentSlotX, SKY_H, SURFACE_Y, W } from '../world';
+import { drawMonument, setMonumentProgress } from './monuments';
 
 export { H, SKY_H, SURFACE_Y, W };
 
@@ -11,6 +12,7 @@ const NEAR_PX = 150;
 const NEAR_EVERY_MS = 2000;
 const TABLET_STAYS_MS = 20_000;
 const ANT_COLOR = 0x23150c;
+const BUILD_MS = 30_000;
 
 /** Draws the colony and turns pointer input into reflexes + `game-event` emissions. */
 export class ColonyScene extends Phaser.Scene {
@@ -44,6 +46,26 @@ export class ColonyScene extends Phaser.Scene {
     this.input.on('gameout', () => { this.pointerIn = false; });
     this.input.on('pointermove', () => { this.pointerIn = true; });
     this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.squish(p.worldX, p.worldY));
+    let monuments = 0;
+    this.events.on('era', (era: EraResult, restored: boolean) => this.raiseMonument(era, monumentSlotX(monuments++), restored));
+  }
+
+  /** Saved eras stand at once; a new era's monument is built by the ants over 30 s. */
+  private raiseMonument(era: EraResult, x: number, restored: boolean): void {
+    const m = drawMonument(this, era.unlock, x, restored ? 1 : 0);
+    if (restored) return;
+    this.site = { x, y: SURFACE_Y - 6 };
+    this.colony.applyAction('build_shrine', undefined, BUILD_MS);
+    this.tweens.addCounter({
+      from: 0, to: 1, duration: BUILD_MS,
+      onUpdate: tw => setMonumentProgress(m, tw.getValue() ?? 0),
+      onComplete: () => {
+        setMonumentProgress(m, 1);
+        this.site = undefined;
+        this.colony.applyAction('celebrate', undefined, 4000);
+        this.sparks.emitParticleAt(x, SURFACE_Y - 70, 30);
+      },
+    });
   }
 
   update(time: number, delta: number) {
