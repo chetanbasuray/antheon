@@ -5,9 +5,7 @@ import { ERA_SCHEMA, PRIEST_SCHEMA } from './schemas';
 
 const TEXT_EN = [{ type: 'text' as const, languages: ['en'] }];
 
-export interface Models { priestModel: GenerativeModel; oracleModel: GenerativeModel; eraModel: GenerativeModel }
-
-export function initFirebase(): Models {
+export function initFirebase(): { priestModel: GenerativeModel; eraModel: GenerativeModel } {
   const app = initializeApp({
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
     authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -28,14 +26,9 @@ export function initFirebase(): Models {
     onDeviceParams: { createOptions: { expectedInputs: [...TEXT_EN, { type: 'image' }], expectedOutputs: TEXT_EN }, promptOptions: { responseConstraint: PRIEST_SCHEMA } },
     inCloudParams: { model: 'gemini-3.5-flash-lite', ...json(PRIEST_SCHEMA) },
   });
-  // the priest's periodic "consult the heavens" turn: always the stronger cloud model
-  const oracleModel = getGenerativeModel(ai, {
-    mode: InferenceMode.ONLY_IN_CLOUD,
-    inCloudParams: { model: 'gemini-3.5-flash', ...json(PRIEST_SCHEMA) },
-  });
   const eraModel = getGenerativeModel(ai, {
     mode: InferenceMode.ONLY_IN_CLOUD,
     inCloudParams: { model: 'gemini-3.5-flash-lite', ...json(ERA_SCHEMA) },
   });
-  return { priestModel, oracleModel, eraModel };
+  return { priestModel, eraModel };
 }
