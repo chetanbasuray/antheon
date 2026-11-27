@@ -1,7 +1,7 @@
 import Phaser from 'phaser';
 import { ColonyScene, H, W } from './scenes/ColonyScene';
 
-new Phaser.Game({
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   width: W,
@@ -10,3 +10,5 @@ new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [ColonyScene],
 });
+
+if (import.meta.env.DEV) Object.assign(window, { game }); // console handle for manual testing
