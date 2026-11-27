@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { Colony, type Ant, type Pt } from '../sim/colony';
 import { GestureDetector } from '../sim/gestures';
-import type { EventKind, GameEvent } from '../types';
+import type { EventKind, GameEvent, Source } from '../types';
+import { BADGE } from '../ui/hud';
 import { H, SKY_H, SURFACE_Y, W } from '../world';
 
 export { H, SKY_H, SURFACE_Y, W };
@@ -23,6 +24,7 @@ export class ColonyScene extends Phaser.Scene {
   private lastNear = -Infinity;
   private antsG!: Phaser.GameObjects.Graphics;
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
+  private bubble?: Phaser.GameObjects.Container;
 
   constructor() { super('colony'); }
 
@@ -49,6 +51,26 @@ export class ColonyScene extends Phaser.Scene {
     if (cursor) this.sense(cursor, time);
     this.colony.step(delta, { cursor, tablet: this.tablet, nest: this.nest, site: this.site });
     this.drawAnts(time);
+    const p = this.priest();
+    if (this.bubble && p) this.bubble.setPosition(Phaser.Math.Clamp(p.x, 130, W - 130), Math.max(SKY_H - 20, p.y - 18));
+  }
+
+  /** Speech bubble over the priest ant, tagged with which model answered. */
+  say(text: string, source: Source): void {
+    this.bubble?.destroy();
+    const label = this.add.text(0, 0, text, {
+      fontFamily: 'Georgia, serif', fontSize: '14px', color: '#2b2017', wordWrap: { width: 230 },
+    }).setOrigin(0.5, 1);
+    const tag = this.add.text(0, -label.height - 4, BADGE[source], { fontFamily: 'system-ui, sans-serif', fontSize: '11px', color: '#6b5844' }).setOrigin(0.5, 1);
+    const w = Math.max(label.width, tag.width) + 20, h = label.height + tag.height + 16;
+    const bg = this.add.graphics();
+    bg.fillStyle(0xfff8e8, 0.95).fillRoundedRect(-w / 2, -h - 2, w, h, 8).fillTriangle(-6, -3, 6, -3, 0, 6);
+    bg.lineStyle(1, 0xc9b48f).strokeRoundedRect(-w / 2, -h - 2, w, h, 8);
+    label.setY(-8);
+    tag.setY(-label.height - 10);
+    const bubble = this.add.container(0, 0, [bg, label, tag]).setDepth(8);
+    this.bubble = bubble;
+    this.tweens.add({ targets: bubble, alpha: 0, delay: 5000, duration: 600, onComplete: () => { bubble.destroy(); if (this.bubble === bubble) this.bubble = undefined; } });
   }
 
   /** Drop a stone tablet from the sky; emits a `tablet` event when it lands. */

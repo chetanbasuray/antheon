@@ -1,0 +1,117 @@
+import type { EraResult, LogEntry, Source } from '../types';
+import './hud.css';
+
+export const BADGE: Record<Source, string> = { local: '🧠 on-device', cloud: '☁️ cloud', fallback: '📜 fallback', unknown: '? unknown' };
+type Chip = 'checking' | 'ready' | 'downloading' | 'unavailable';
+
+const $ = <T extends HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
+const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+/** DOM overlay: start screen, status chip, age/countdown/mood, priest log, Sky Altar, chronicles. */
+export class Hud {
+  private root = document.createElement('div');
+  private ages: EraResult[] = [];
+  private altarHandler: (text: string) => void = () => {};
+
+  constructor(parent: HTMLElement) {
+    this.root.className = 'hud';
+    this.root.innerHTML = `
+      <header class="bar">
+        <div class="age"><span class="age-name">The First Age</span><span class="countdown"></span></div>
+        <div class="mood" title="Colony mood"><span>despair</span><i><b></b></i><span>joy</span></div>
+        <div class="chip" data-state="checking">checking on-device model…</div>
+      </header>
+      <aside class="log" aria-live="polite"><h2>Words of the High Priest</h2><ol></ol></aside>
+      <form class="altar" autocomplete="off">
+        <label for="altar-input">Sky Altar</label>
+        <input id="altar-input" maxlength="200" placeholder="Speak, and your words fall as stone…" />
+      </form>
+      <nav class="tools">
+        <button type="button" class="archive-btn">Chronicles (0)</button>
+        <button type="button" class="reset-btn">New colony</button>
+      </nav>
+      <div class="scroll-overlay" hidden><article class="scroll"></article></div>
+      <div class="start">
+        <div class="start-card">
+          <h1>Antheon</h1>
+          <p>Fifty ants. One sky-god: your cursor.<br/>Everything you type falls from the heavens as a sacred tablet.</p>
+          <button type="button" class="found">Found the colony</button>
+          <p class="hint">Shake the cursor, rest it, click an ant, type at the Sky Altar.</p>
+          <p class="touch-note" hidden>Best on desktop Chrome. Here, tap ants and use the Sky Altar.</p>
+        </div>
+      </div>`;
+    parent.appendChild(this.root);
+    if (matchMedia('(pointer: coarse)').matches) $(this.root, '.touch-note').hidden = false;
+    $(this.root, '.altar').addEventListener('submit', e => {
+      e.preventDefault();
+      const input = $<HTMLInputElement>(this.root, '#altar-input');
+      if (input.value.trim()) this.altarHandler(input.value);
+      input.value = '';
+    });
+    $(this.root, '.archive-btn').addEventListener('click', () => this.showArchive());
+    this.root.addEventListener('click', e => {
+      const t = e.target as HTMLElement;
+      if (t.matches('.continue')) $(this.root, '.scroll-overlay').hidden = true;
+      if (t.matches('[data-age]')) this.showChronicle(this.ages[Number(t.dataset.age)]);
+    });
+  }
+
+  onStart(fn: () => void): void {
+    $(this.root, '.found').addEventListener('click', () => { $(this.root, '.start').remove(); fn(); }, { once: true });
+  }
+  onAltar(fn: (text: string) => void): void { this.altarHandler = fn; }
+  onReset(fn: () => void): void { $(this.root, '.reset-btn').addEventListener('click', fn); }
+
+  setChip(state: Chip, progress = 0): void {
+    const chip = $(this.root, '.chip');
+    chip.dataset.state = state;
+    chip.textContent = {
+      checking: 'checking on-device model…',
+      ready: 'on-device model ready',
+      downloading: `downloading on-device model ${Math.round(progress * 100)}%`,
+      unavailable: 'no on-device model: priest uses the cloud',
+    }[state];
+  }
+
+  setAge(name: string): void { $(this.root, '.age-name').textContent = name; }
+
+  /** status: normal countdown, the scribes writing, or waiting for the network */
+  setCountdown(ms: number, status: 'counting' | 'writing' | 'waiting'): void {
+    const s = Math.ceil(ms / 1000);
+    $(this.root, '.countdown').textContent =
+      status === 'writing' ? 'The scribes are writing…'
+      : status === 'waiting' ? 'The scribes await a sign from the heavens'
+      : `era ends in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  setMood(mood: number): void { $(this.root, '.mood b').style.width = `${((mood + 10) / 20) * 100}%`; }
+
+  addLog(e: LogEntry): void {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="badge" data-source="${e.source}">${BADGE[e.source]}</span> <q>${esc(e.speech)}</q><small>${esc(e.events)}</small>`;
+    const ol = $(this.root, '.log ol');
+    ol.prepend(li);
+    while (ol.children.length > 30) ol.lastElementChild!.remove();
+  }
+
+  setAges(ages: EraResult[]): void {
+    this.ages = ages;
+    $(this.root, '.archive-btn').textContent = `Chronicles (${ages.length})`;
+  }
+
+  showChronicle(r: EraResult): void {
+    const scroll = $(this.root, '.scroll');
+    scroll.innerHTML = `<p class="kicker">The chronicle of ${esc(r.ageName)}</p><h2>${esc(r.title)}</h2>
+      <p class="chronicle">${esc(r.chronicle)}</p><p class="prophecy">“${esc(r.prophecy)}”</p>
+      <button type="button" class="continue">Continue</button>`;
+    $(this.root, '.scroll-overlay').hidden = false;
+  }
+
+  private showArchive(): void {
+    const scroll = $(this.root, '.scroll');
+    scroll.innerHTML = `<h2>Chronicles</h2>${this.ages.length
+      ? `<ol class="archive">${this.ages.map((a, i) => `<li><button type="button" data-age="${i}">${esc(a.ageName)}: ${esc(a.title)}</button></li>`).join('')}</ol>`
+      : '<p>No era has ended yet.</p>'}<button type="button" class="continue">Close</button>`;
+    $(this.root, '.scroll-overlay').hidden = false;
+  }
+}

@@ -1,0 +1,86 @@
+import type { GenerativeModel } from 'firebase/ai';
+import { makeEraRun } from './ai/eraClient';
+import { EraScheduler, pickUnlock } from './ai/eras';
+import { makePriestCall } from './ai/priestClient';
+import { PriestQueue, summarizeEvents } from './ai/priestQueue';
+import { clearSave, loadSave, writeSave } from './persist';
+import type { ColonyScene } from './scenes/ColonyScene';
+import { sanitizeAltarText, splitIntoTablets } from './sim/altar';
+import type { EraResult, GameEvent, LogEntry } from './types';
+import type { Hud } from './ui/hud';
+
+const FIRST_AGE = 'The First Age';
+const TABLET_GAP_MS = 700;
+
+export function startGame(scene: ColonyScene, models: { priestModel: GenerativeModel; eraModel: GenerativeModel }, hud: Hud): void {
+  const save = loadSave();
+  const ages: EraResult[] = save?.ages ?? [];
+  const lastLines: string[] = [];
+  const ageName = () => ages.at(-1)?.ageName ?? FIRST_AGE;
+  const persist = () => writeSave({ ages, mood: scene.colony.mood });
+  if (save) scene.colony.addMood(save.mood);
+  hud.setAge(ageName());
+  hud.setAges(ages);
+  hud.setMood(scene.colony.mood);
+  for (const a of ages) scene.events.emit('era', a, true);
+
+  const queue = new PriestQueue(
+    makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines })),
+    (reply, source, events) => {
+      scene.colony.applyAction(reply.action, reply.target);
+      scene.colony.addMood(reply.moodDelta);
+      scene.say(reply.speech, source);
+      lastLines.push(reply.speech);
+      if (lastLines.length > 3) lastLines.shift();
+      const entry: LogEntry = { at: Date.now(), speech: reply.speech, source, events: summarizeEvents(events) };
+      hud.addLog(entry);
+      hud.setMood(scene.colony.mood);
+      eras.record(entry);
+      persist();
+    },
+    Date.now,
+  );
+
+  const runEra = makeEraRun(models.eraModel, ageName);
+  const eras = new EraScheduler({
+    eraMs: (Number(new URLSearchParams(location.search).get('era')) || 300) * 1000,
+    // era calls take priority: no priest call starts while one is in flight
+    run: async log => {
+      queue.setEraBusy(true);
+      try { return await runEra(log); } finally { queue.setEraBusy(false); }
+    },
+    onEra: r => {
+      const era = { ...r, unlock: pickUnlock(ages.map(a => a.unlock), r.unlock) };
+      ages.push(era);
+      hud.setAge(era.ageName);
+      hud.setAges(ages);
+      hud.showChronicle(era);
+      scene.events.emit('era', era, false);
+      persist();
+    },
+    isOnline: () => navigator.onLine,
+    now: Date.now,
+  });
+
+  scene.events.on('game-event', (e: GameEvent) => queue.push(e));
+
+  let hudAt = 0;
+  scene.events.on('update', (time: number) => {
+    queue.tick();
+    void eras.tick();
+    if (time - hudAt < 250) return;
+    hudAt = time;
+    const due = eras.pendingCount() > 0;
+    hud.setCountdown(eras.msUntilNext(), eras.isRunning() ? 'writing' : due ? 'waiting' : 'counting');
+  });
+
+  hud.onAltar(text => {
+    splitIntoTablets(sanitizeAltarText(text)).forEach((chunk, i) => scene.time.delayedCall(i * TABLET_GAP_MS, () => scene.dropTablet(chunk)));
+  });
+  hud.onReset(() => { if (confirm('Abandon this colony and found a new one?')) { clearSave(); location.reload(); } });
+
+  // demo control: E ends the era now (ignored while typing at the altar)
+  addEventListener('keydown', e => {
+    if ((e.key === 'e' || e.key === 'E') && !(e.target instanceof HTMLInputElement)) eras.endNow();
+  });
+}

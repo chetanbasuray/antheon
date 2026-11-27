@@ -1,0 +1,60 @@
+.hud { position: fixed; inset: 0; pointer-events: none; font: 14px/1.4 system-ui, sans-serif; color: #2b2017; }
+.hud > * { pointer-events: auto; }
+.hud button { font: inherit; cursor: pointer; }
+
+.bar { position: absolute; top: 12px; left: 16px; right: 16px; display: flex; gap: 16px; align-items: center; justify-content: space-between; pointer-events: none; }
+.bar > * { pointer-events: auto; background: rgba(255, 248, 232, .86); border-radius: 8px; padding: 6px 12px; }
+.age { display: flex; flex-direction: column; }
+.age-name { font: 600 18px/1.2 Georgia, serif; }
+.countdown { font-size: 12px; color: #6b5844; }
+.mood { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #6b5844; }
+.mood i { width: 140px; height: 8px; border-radius: 4px; background: #d9c9ad; overflow: hidden; }
+.mood b { display: block; height: 100%; width: 50%; background: linear-gradient(90deg, #8a3b2a, #d8a23a, #6f9a3a); transition: width .6s; }
+.chip { font-size: 12px; }
+.chip::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #a99; vertical-align: 1px; }
+.chip[data-state=ready]::before { background: #4f9a3a; }
+.chip[data-state=downloading]::before { background: #d8a23a; }
+.chip[data-state=unavailable]::before { background: #6c8fb8; }
+
+.log { position: absolute; right: 16px; bottom: 84px; width: min(340px, 40vw); max-height: 42vh; overflow: auto; background: rgba(43, 32, 23, .78); color: #f6ead2; border-radius: 8px; padding: 10px 12px; }
+.log h2 { margin: 0 0 6px; font: 600 13px Georgia, serif; color: #e8c983; }
+.log ol { list-style: none; margin: 0; padding: 0; }
+.log li { padding: 6px 0; border-top: 1px solid rgba(246, 234, 210, .12); }
+.log li:first-child { border-top: 0; }
+.log q { font-style: italic; }
+.log small { display: block; color: #bba98a; font-size: 11px; }
+.badge { font-size: 11px; padding: 1px 6px; border-radius: 4px; background: #5c4a36; white-space: nowrap; }
+.badge[data-source=local] { background: #3f6b33; }
+.badge[data-source=cloud] { background: #3c5f86; }
+
+.altar { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px)); display: flex; gap: 10px; align-items: center; background: rgba(255, 248, 232, .92); border-radius: 10px; padding: 8px 12px; box-sizing: border-box; }
+.altar label { font: 600 14px Georgia, serif; white-space: nowrap; }
+.altar input { flex: 1; min-width: 0; border: 1px solid #c9b48f; border-radius: 6px; padding: 8px 10px; font: inherit; background: #fffdf7; }
+.altar input:focus { outline: 2px solid #d8a23a; outline-offset: 1px; }
+
+.tools { position: absolute; left: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.tools button { background: rgba(255, 248, 232, .86); border: 0; border-radius: 6px; padding: 6px 10px; text-align: left; }
+
+.scroll-overlay { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 14, 9, .45); padding: 16px; }
+.scroll-overlay[hidden] { display: none; }
+.scroll { max-width: 560px; max-height: calc(100vh - 64px); overflow: auto; background: #f5e6c4; border: 1px solid #c9a96b; border-radius: 6px; padding: 28px 32px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); font: 16px/1.6 Georgia, serif; }
+.scroll h2 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; }
+.kicker { margin: 0; font-size: 12px; letter-spacing: .04em; color: #7a5d38; }
+.prophecy { font-style: italic; color: #6b4b24; }
+.scroll .continue { margin-top: 8px; background: #2b2017; color: #f6ead2; border: 0; border-radius: 6px; padding: 8px 18px; }
+.archive { padding-left: 18px; }
+.archive button { background: none; border: 0; padding: 4px 0; text-align: left; text-decoration: underline; color: #4a3520; }
+
+.start { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(20, 14, 9, .55); padding: 16px; }
+.start-card { max-width: 460px; text-align: center; background: #f5e6c4; border-radius: 10px; padding: 32px; box-shadow: 0 20px 50px rgba(0, 0, 0, .4); }
+.start h1 { margin: 0 0 8px; font: 700 44px Georgia, serif; }
+.start p { margin: 8px 0; }
+.found { margin: 12px 0; background: #2b2017; color: #f6ead2; border: 0; border-radius: 8px; padding: 12px 24px; font-size: 16px !important; }
+.found:focus-visible { outline: 3px solid #d8a23a; outline-offset: 2px; }
+.hint, .touch-note { font-size: 13px; color: #6b5844; }
+
+@media (max-width: 700px) {
+  .mood { display: none; }
+  .log { left: 16px; right: 16px; width: auto; max-height: 28vh; bottom: 76px; }
+  .tools { top: 76px; bottom: auto; }
+}

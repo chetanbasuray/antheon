@@ -1,5 +1,8 @@
 import Phaser from 'phaser';
+import { initFirebase } from './ai/firebase';
+import { startGame } from './game';
 import { ColonyScene, H, W } from './scenes/ColonyScene';
+import { Hud } from './ui/hud';
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -10,5 +13,22 @@ const game = new Phaser.Game({
   scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
   scene: [ColonyScene],
 });
-
 if (import.meta.env.DEV) Object.assign(window, { game }); // console handle for manual testing
+
+const TEXT_EN = [{ type: 'text', languages: ['en'] }];
+const hud = new Hud(document.body);
+
+async function checkDevice(): Promise<void> {
+  const lm = (globalThis as { LanguageModel?: { availability(o: object): Promise<string> } }).LanguageModel;
+  const a = lm ? await lm.availability({ expectedInputs: TEXT_EN, expectedOutputs: TEXT_EN }).catch(() => 'unavailable') : 'unavailable';
+  hud.setChip(a === 'available' ? 'ready' : a === 'unavailable' ? 'unavailable' : 'downloading');
+}
+void checkDevice();
+
+hud.onStart(() => {
+  const models = initFirebase();
+  // must start inside the click (user gesture); the game doesn't wait: until it's ready the priest answers from the cloud
+  models.priestModel.initializeDeviceModel(p => hud.setChip('downloading', p))
+    .then(checkDevice, () => hud.setChip('unavailable'));
+  startGame(game.scene.getScene('colony') as ColonyScene, models, hud);
+});
