@@ -102,4 +102,5 @@ describe('PriestQueue', () => {
 
 it('summarizes events', () => {
   expect(summarizeEvents([ev('cursor_shake'), ev('cursor_shake', 1), ev('squish', 2)])).toBe('2 shakes, 1 squish');
+  expect(summarizeEvents([ev('sigil')])).toBe('1 sigil drawn in the sky');
 });

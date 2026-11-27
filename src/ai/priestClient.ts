@@ -14,7 +14,9 @@ export function toSource(inferenceSource: unknown): Source {
 /** Request errors (network, 429) propagate so PriestQueue can back off; bad or blocked output → canned fallback. */
 export function makePriestCall(model: GenerativeModel, getContext: () => PriestContext): PriestCall {
   return async events => {
-    const { response } = await model.generateContent(priestPrompt(getContext(), events));
+    const prompt = priestPrompt(getContext(), events);
+    const image = [...events].reverse().find(e => e.image)?.image;
+    const { response } = await model.generateContent(image ? [{ type: 'text' as const, text: prompt }, { type: 'inlineData' as const, inlineData: { mimeType: 'image/png', data: image } }] : prompt);
     let text: string | undefined;
     try { text = response.text(); } catch { /* safety-blocked */ }
     const reply = text === undefined ? null : validatePriestReply(text);

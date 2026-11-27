@@ -17,6 +17,7 @@ const game = new Phaser.Game({
 if (import.meta.env.DEV) Object.assign(window, { game }); // console handle for manual testing
 
 const TEXT_EN = [{ type: 'text', languages: ['en'] }];
+const INPUTS = [...TEXT_EN, { type: 'image' }];
 const hud = new Hud(document.body);
 const sound = new Sound();
 hud.setMuted(sound.muted);
@@ -24,7 +25,7 @@ hud.onMute(() => { sound.toggle(); hud.setMuted(sound.muted); });
 
 async function checkDevice(): Promise<void> {
   const lm = (globalThis as { LanguageModel?: { availability(o: object): Promise<string> } }).LanguageModel;
-  const a = lm ? await lm.availability({ expectedInputs: TEXT_EN, expectedOutputs: TEXT_EN }).catch(() => 'unavailable') : 'unavailable';
+  const a = lm ? await lm.availability({ expectedInputs: INPUTS, expectedOutputs: TEXT_EN }).catch(() => 'unavailable') : 'unavailable';
   hud.setChip(a === 'available' ? 'ready' : a === 'downloadable' ? 'downloadable' : a === 'downloading' ? 'downloading' : 'unavailable');
 }
 void checkDevice();

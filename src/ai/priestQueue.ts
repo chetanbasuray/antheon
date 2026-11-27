@@ -69,6 +69,7 @@ const NOUN: Record<EventKind, [string, string]> = {
   cursor_rest: ['rest', 'rests'],
   squish: ['squish', 'squishes'],
   tablet: ['tablet', 'tablets'],
+  sigil: ['sigil drawn in the sky', 'sigils drawn in the sky'],
 };
 
 /** "2 shakes, 1 squish" — counts in order of first appearance. */

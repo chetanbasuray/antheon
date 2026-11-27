@@ -28,6 +28,7 @@ const CANNED: Record<EventKind, string[]> = {
   cursor_shake: ['The Great Pointer stirs! Hide the larvae!', 'The heavens quake! To the tunnels!', 'The Sky-Arrow is wroth. Run!'],
   cursor_rest: ['The Pointer rests here. This ground is holy now.', 'It sleeps above us. Build quietly.', 'Mark this spot. The god has chosen it.'],
   squish: ['Sister Crumb has been called to the sky.', 'The heavens took one of us. We will remember.', 'A flat and holy death. Mourn her.'],
+  sigil: ['A burning sign in the sky! Interpret it, sisters!', 'The god writes in light. We are not worthy.', 'Copy the sky-mark into the tunnel walls!'],
   tablet: ['A tablet falls! Who can read the sky-marks?', 'The god has spoken in stone. Gather round.', 'Words from above! Carry them to the nest.'],
 };
 

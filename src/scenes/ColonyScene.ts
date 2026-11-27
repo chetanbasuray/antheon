@@ -14,6 +14,7 @@ const TABLET_STAYS_MS = 20_000;
 const ANT_COLOR = 0x23150c;
 const ANT_SCALE = 1.5;
 const BUILD_MS = 30_000;
+const MIN_SIGIL_PX = 80;
 
 /** Draws the colony and turns pointer input into reflexes + `game-event` emissions. */
 export class ColonyScene extends Phaser.Scene {
@@ -29,6 +30,7 @@ export class ColonyScene extends Phaser.Scene {
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
   private bubble?: Phaser.GameObjects.Container;
   private night!: Phaser.GameObjects.Container;
+  private stroke?: { pts: Pt[]; g: Phaser.GameObjects.Graphics };
 
   constructor() { super('colony'); }
 
@@ -50,9 +52,14 @@ export class ColonyScene extends Phaser.Scene {
     }).setDepth(6);
 
     this.input.on('gameover', () => { this.pointerIn = true; });
-    this.input.on('gameout', () => { this.pointerIn = false; });
-    this.input.on('pointermove', () => { this.pointerIn = true; });
-    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => this.squish(p.worldX, p.worldY));
+    this.input.on('gameout', () => { this.pointerIn = false; this.endSigil(); });
+    this.input.on('pointermove', (p: Phaser.Input.Pointer) => { this.pointerIn = true; if (p.isDown) this.extendSigil(p.worldX, p.worldY); });
+    this.input.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      if (p.worldY < SKY_H) this.stroke = { pts: [{ x: p.worldX, y: p.worldY }], g: this.add.graphics().setDepth(7) };
+      else this.squish(p.worldX, p.worldY);
+    });
+    this.input.on('pointerup', () => this.endSigil());
+    this.input.on('pointerupoutside', () => this.endSigil()); // released off the canvas
     let monuments = 0;
     this.events.on('era', (era: EraResult, restored: boolean) => this.raiseMonument(era, monumentSlotX(monuments++), restored));
   }
@@ -77,7 +84,7 @@ export class ColonyScene extends Phaser.Scene {
 
   update(time: number, delta: number) {
     const cursor = this.cursor();
-    if (cursor) this.sense(cursor, time);
+    if (cursor && !this.stroke) this.sense(cursor, time); // drawing a sigil is not a shake
     this.colony.step(delta, { cursor, tablet: this.tablet, nest: this.nest, site: this.site });
     this.drawAnts(time);
     const p = this.priest();
@@ -156,6 +163,35 @@ export class ColonyScene extends Phaser.Scene {
     }
   }
 
+  private extendSigil(x: number, y: number): void {
+    const s = this.stroke;
+    if (!s) return;
+    const last = s.pts[s.pts.length - 1];
+    if (Math.hypot(x - last.x, y - last.y) < 4) return;
+    s.pts.push({ x, y: Math.min(y, SKY_H) });
+    const g = s.g.clear();
+    for (const [w, a] of [[12, 0.25], [4, 1]] as const) {
+      g.lineStyle(w, 0xfff6c8, a).beginPath().moveTo(s.pts[0].x, s.pts[0].y);
+      for (const p of s.pts) g.lineTo(p.x, p.y);
+      g.strokePath();
+    }
+  }
+
+  /** A long enough stroke becomes a sigil: the ants worship it and the priest is shown a picture of it. */
+  private endSigil(): void {
+    const s = this.stroke;
+    if (!s) return;
+    this.stroke = undefined;
+    this.tweens.add({ targets: s.g, alpha: 0, delay: 1500, duration: 2500, onComplete: () => s.g.destroy() });
+    let len = 0;
+    for (let i = 1; i < s.pts.length; i++) len += Math.hypot(s.pts[i].x - s.pts[i - 1].x, s.pts[i].y - s.pts[i - 1].y);
+    if (len < MIN_SIGIL_PX) return;
+    const cx = s.pts.reduce((t, p) => t + p.x, 0) / s.pts.length;
+    for (const p of s.pts.filter((_, i) => i % 6 === 0)) this.sparks.emitParticleAt(p.x, p.y, 2);
+    this.colony.reflex('sigil', { x: cx, y: SKY_H });
+    this.emitEvent('sigil', undefined, sigilPng(s.pts));
+  }
+
   private squish(x: number, y: number): void {
     const ant = this.colony.squishAt(x, y, 20);
     if (!ant) return;
@@ -170,8 +206,8 @@ export class ColonyScene extends Phaser.Scene {
     this.emitEvent('squish');
   }
 
-  private emitEvent(kind: EventKind, text?: string): void {
-    const e: GameEvent = text === undefined ? { kind, at: Date.now() } : { kind, at: Date.now(), text };
+  private emitEvent(kind: EventKind, text?: string, image?: string): void {
+    const e: GameEvent = { kind, at: Date.now(), ...(text !== undefined && { text }), ...(image && { image }) };
     this.events.emit('game-event', e);
   }
 
@@ -226,4 +262,23 @@ export class ColonyScene extends Phaser.Scene {
       if ((a.state === 'celebrate' || a.state === 'worship') && Math.random() < 0.012) this.sparks.emitParticleAt(a.x, a.y - 4, 1);
     }
   }
+}
+
+/** The stroke, fitted into a 256 px square, as base64 PNG (what the priest model sees). */
+function sigilPng(pts: Pt[]): string {
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs), minY = Math.min(...ys);
+  const k = 200 / Math.max(Math.max(...xs) - minX, Math.max(...ys) - minY, 1);
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#1d2a4a';
+  g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = '#fff6c8';
+  g.lineWidth = 10;
+  g.lineCap = g.lineJoin = 'round';
+  g.beginPath();
+  pts.forEach((p, i) => g[i ? 'lineTo' : 'moveTo'](28 + (p.x - minX) * k, 28 + (p.y - minY) * k));
+  g.stroke();
+  return c.toDataURL('image/png').slice('data:image/png;base64,'.length);
 }

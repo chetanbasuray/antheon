@@ -5,9 +5,10 @@ export const PRIEST_TARGETS: PriestTarget[] = ['cursor', 'tablet', 'nest'];
 /** moodDelta is an integer in -2..2 */
 export interface PriestReply { speech: string; action: PriestAction; target?: PriestTarget; moodDelta: number }
 export type Source = 'local' | 'cloud' | 'fallback' | 'unknown';
-export type EventKind = 'cursor_near' | 'cursor_shake' | 'cursor_rest' | 'squish' | 'tablet';
+export type EventKind = 'cursor_near' | 'cursor_shake' | 'cursor_rest' | 'squish' | 'tablet' | 'sigil';
 /** at = ms timestamp */
-export interface GameEvent { kind: EventKind; at: number; text?: string }
+/** image = base64 PNG of a sigil drawn in the sky */
+export interface GameEvent { kind: EventKind; at: number; text?: string; image?: string }
 export type Unlock = 'paperclip_monument' | 'sugar_temple' | 'leaf_banners' | 'crumb_pyramid' | 'tunnel_cathedral' | 'cursor_idol';
 export const UNLOCKS: Unlock[] = ['paperclip_monument', 'sugar_temple', 'leaf_banners', 'crumb_pyramid', 'tunnel_cathedral', 'cursor_idol'];
 export type Verdict = 'fulfilled' | 'broken' | 'unclear';

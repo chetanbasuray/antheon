@@ -23,7 +23,7 @@ export function initFirebase(): { priestModel: GenerativeModel; eraModel: Genera
   const priestModel = getGenerativeModel(ai, {
     mode: InferenceMode.PREFER_ON_DEVICE,
     // on-device takes its schema separately from the cloud generationConfig
-    onDeviceParams: { createOptions: { expectedInputs: TEXT_EN, expectedOutputs: TEXT_EN }, promptOptions: { responseConstraint: PRIEST_SCHEMA } },
+    onDeviceParams: { createOptions: { expectedInputs: [...TEXT_EN, { type: 'image' }], expectedOutputs: TEXT_EN }, promptOptions: { responseConstraint: PRIEST_SCHEMA } },
     inCloudParams: { model: 'gemini-3.5-flash-lite', ...json(PRIEST_SCHEMA) },
   });
   const eraModel = getGenerativeModel(ai, {

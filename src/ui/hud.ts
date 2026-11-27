@@ -52,7 +52,7 @@ export class Hud {
           <h1>Antheon</h1>
           <p>Fifty ants. One sky-god: your cursor.<br/>Everything you type falls from the heavens as a sacred tablet.</p>
           <button type="button" class="found">Found the colony</button>
-          <p class="hint">Shake the cursor, rest it, click an ant, type at the Sky Altar.</p>
+          <p class="hint">Shake the cursor, rest it, click an ant, drag in the sky to draw a sign, type at the Sky Altar.</p>
           <p class="touch-note" hidden>Best on desktop Chrome. Here, tap ants and use the Sky Altar.</p>
         </div>
       </div>`;

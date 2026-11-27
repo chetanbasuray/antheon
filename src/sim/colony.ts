@@ -30,6 +30,7 @@ const REFLEX: Record<EventKind, [AntState, number]> = {
   cursor_near: ['worship', 150],
   cursor_rest: ['worship', 220],
   tablet: ['worship', 250],
+  sigil: ['worship', 300],
 };
 
 /** mulberry32 */

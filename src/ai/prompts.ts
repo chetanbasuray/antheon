@@ -14,6 +14,7 @@ export function priestPrompt(ctx: PriestContext, events: GameEvent[]): string {
     FAITH,
     'Meanings: approach = the god draws near; shake = the god rages; rest = the god rests above you;',
     'squish = the god crushed one of your ants (grief or fear); tablet = sacred words fell.',
+    events.some(e => e.kind === 'sigil') ? 'sigil = the god drew a glowing sign in the sky (picture attached): start by naming its shape (circle, star, heart...), then read it as an omen.' : '',
     `Age: ${ctx.ageName}. Colony mood: ${ctx.mood} (-10 despair .. 10 joy).`,
     ctx.prophecy ? `The scribes foretold: "${ctx.prophecy}". You may see signs of it.` : '',
     ctx.lastLines.length ? `Your last sayings: ${ctx.lastLines.map(l => `"${l}"`).join(' ')}` : '',

@@ -21,6 +21,16 @@ describe('priest client', () => {
     expect(await call(ev)).toEqual({ reply: { speech: 'Hail', action: 'worship', moodDelta: 1 }, source: 'local' });
   });
 
+  it('sends the latest sigil drawing as an image part, plain text otherwise', async () => {
+    const m = model(() => '{"speech":"A circle!","action":"worship","moodDelta":1}', 'on_device');
+    await makePriestCall(m, ctx)([{ kind: 'sigil', at: 1, image: 'AAAA' }, { kind: 'sigil', at: 2, image: 'BBBB' }]);
+    const sent = (m.generateContent as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(sent[0].text).toContain('sigil');
+    expect(sent[1]).toEqual({ type: 'inlineData', inlineData: { mimeType: 'image/png', data: 'BBBB' } });
+    await makePriestCall(m, ctx)(ev);
+    expect(typeof (m.generateContent as ReturnType<typeof vi.fn>).mock.calls[1][0]).toBe('string');
+  });
+
   it('falls back to a canned reply on invalid JSON', async () => {
     const r = await makePriestCall(model(() => 'blah', 'in_cloud'), ctx)(ev);
     expect(r.source).toBe('fallback');
