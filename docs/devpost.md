@@ -22,14 +22,22 @@ names the new age, and unlocks one of six monuments: a sugar temple, a crumb pyr
 a cursor idol... The ants spend the next 30 seconds building it on the surface. Ages, chronicles and
 monuments are saved in the browser.
 
+Drag in the sky and you draw a glowing **sigil**. The priest is shown a picture of it, on-device, and reads
+the omen: a star, a heart, a spiral each mean something different to ants. Every chronicle ends with a
+**prophecy**; the priest hears it, and the next era's scribe rules on whether it came true. A **hybrid meter**
+shows live how many replies came from the device, the cloud or canned lines, their average latency, and what
+share of the priest's words never left your machine. Unplug the network and the sky turns to night: the
+priest keeps speaking, and the chronicles wait for the heavens to return.
+
 ## How we built it
 
 - **Phaser 3 + TypeScript + Vite** for the world, the ants (a small state machine with steering), particles and tweens. All art is drawn in code.
 - **Firebase AI Logic** with two model instances:
-  - Priest: `InferenceMode.PREFER_ON_DEVICE` with a JSON schema (`responseConstraint` on-device, `responseJsonSchema` in the cloud), so both paths return the same shape.
+  - Priest: `InferenceMode.PREFER_ON_DEVICE` with a JSON schema (`responseConstraint` on-device, `responseJsonSchema` in the cloud), so both paths return the same shape. Sigils go in as `inlineData` PNG parts, which the SDK hands to Gemini Nano as image input.
   - Scribe: `InferenceMode.ONLY_IN_CLOUD` with its own schema; the monument is picked from a fixed enum so the game can always draw it.
 - **App Check** with reCAPTCHA Enterprise (debug token locally), **Firebase Hosting**.
-- Vitest unit tests (59) for the gesture detector, the coalescing priest queue and quota guard, the era scheduler and its offline queue, reply validation, the colony simulation and save files.
+- Synthesised Web Audio sound (no audio files), with a remembered mute.
+- Vitest unit tests (71) for the gesture detector, the coalescing priest queue and quota guard, the era scheduler and its offline queue, reply validation, the colony simulation and save files.
 
 ## Why hybrid
 
@@ -48,7 +56,7 @@ until the connection comes back.
 
 ## What's next
 
-Sound, more monuments that can vary, ants that remember heresies across ages, and a mobile version once on-device models reach mobile browsers.
+More monuments that can vary, ants that remember heresies across ages, and a mobile version once on-device models reach mobile browsers.
 
 ## Try it
 
