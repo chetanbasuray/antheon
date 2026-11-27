@@ -26,7 +26,7 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
   for (const a of ages) scene.events.emit('era', a, true);
 
   const stats = new HybridStats();
-  const priestCall = makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines }));
+  const priestCall = makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines, prophecy: ages.at(-1)?.prophecy }));
   const timedCall: PriestCall = async events => {
     const t = performance.now();
     const r = await priestCall(events);
@@ -51,7 +51,7 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
     Date.now,
   );
 
-  const runEra = makeEraRun(models.eraModel, ageName);
+  const runEra = makeEraRun(models.eraModel, ageName, () => ages.at(-1)?.prophecy);
   const eras = new EraScheduler({
     eraMs: (Number(new URLSearchParams(location.search).get('era')) || 300) * 1000,
     // era calls take priority: no priest call starts while one is in flight

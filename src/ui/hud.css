@@ -51,6 +51,9 @@
 .scroll { max-width: 560px; max-height: calc(100vh - 64px); overflow: auto; background: #f5e6c4; border: 1px solid #c9a96b; border-radius: 6px; padding: 28px 32px; box-shadow: 0 20px 50px rgba(0, 0, 0, .35); font: 16px/1.6 Georgia, serif; }
 .scroll h2 { margin: 0 0 12px; font-size: 26px; line-height: 1.2; }
 .kicker { margin: 0; font-size: 12px; letter-spacing: .04em; color: #7a5d38; }
+.verdict { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: #7a5d38; }
+.verdict[data-verdict=fulfilled] { color: #4f7a2a; }
+.verdict[data-verdict=broken] { color: #8a3b2a; }
 .prophecy { font-style: italic; color: #6b4b24; }
 .scroll .continue { margin-top: 8px; background: #2b2017; color: #f6ead2; border: 0; border-radius: 6px; padding: 8px 18px; }
 .archive { padding-left: 18px; }

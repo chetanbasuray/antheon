@@ -1,4 +1,4 @@
-import { PRIEST_ACTIONS, PRIEST_TARGETS, UNLOCKS } from '../types';
+import { PRIEST_ACTIONS, PRIEST_TARGETS, UNLOCKS, VERDICTS } from '../types';
 
 /** Plain JSON Schema: used as `responseJsonSchema` (cloud) and `responseConstraint` (on-device). */
 export const PRIEST_SCHEMA = {
@@ -20,6 +20,7 @@ export const ERA_SCHEMA = {
     ageName: { type: 'string' },
     unlock: { type: 'string', enum: UNLOCKS },
     prophecy: { type: 'string' },
+    verdict: { type: 'string', enum: VERDICTS },
   },
   required: ['title', 'chronicle', 'ageName', 'unlock', 'prophecy'],
 };

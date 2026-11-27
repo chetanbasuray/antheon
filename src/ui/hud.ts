@@ -1,8 +1,13 @@
 import type { StatsView } from '../ai/stats';
-import type { EraResult, LogEntry, Source } from '../types';
+import type { EraResult, LogEntry, Source, Verdict } from '../types';
 import './hud.css';
 
 export const BADGE: Record<Source, string> = { local: '🧠 on-device', cloud: '☁️ cloud', fallback: '📜 fallback', unknown: '? unknown' };
+const VERDICT_TEXT: Record<Verdict, string> = {
+  fulfilled: 'The last prophecy was fulfilled.',
+  broken: 'The last prophecy was broken.',
+  unclear: 'The last prophecy remains a mystery.',
+};
 type Chip = 'checking' | 'ready' | 'downloadable' | 'downloading' | 'unavailable';
 
 const $ = <T extends HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
@@ -126,6 +131,7 @@ export class Hud {
   showChronicle(r: EraResult): void {
     const scroll = $(this.root, '.scroll');
     scroll.innerHTML = `<p class="kicker">The chronicle of ${esc(r.ageName)}</p><h2>${esc(r.title)}</h2>
+      ${r.verdict ? `<p class="verdict" data-verdict="${r.verdict}">${VERDICT_TEXT[r.verdict]}</p>` : ''}
       <p class="chronicle">${esc(r.chronicle)}</p><p class="prophecy">“${esc(r.prophecy)}”</p>
       <button type="button" class="continue">Continue</button>`;
     $(this.root, '.scroll-overlay').hidden = false;

@@ -52,6 +52,21 @@ describe('era run', () => {
     await expect(makeEraRun(model(() => JSON.stringify({ ...good, unlock: 'death_star' })), () => 'A')(log)).rejects.toThrow();
   });
 
+  it('keeps a valid prophecy verdict and drops an invalid one', async () => {
+    const ok = await makeEraRun(model(() => JSON.stringify({ ...good, verdict: 'fulfilled' })), () => 'A')(log);
+    expect(ok.verdict).toBe('fulfilled');
+    const bad = await makeEraRun(model(() => JSON.stringify({ ...good, verdict: 'maybe' })), () => 'A')(log);
+    expect(bad.verdict).toBeUndefined();
+  });
+
+  it('passes the last prophecy to the scribe to judge', async () => {
+    const m = model(() => JSON.stringify(good));
+    await makeEraRun(m, () => 'A', () => 'The idol shall fall')(log);
+    const prompt = (m.generateContent as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
+    expect(prompt).toContain('The idol shall fall');
+    expect(prompt).toMatch(/verdict/);
+  });
+
   it('throws on an empty field', async () => {
     await expect(makeEraRun(model(() => JSON.stringify({ ...good, title: ' ' })), () => 'A')(log)).rejects.toThrow();
   });
@@ -64,5 +79,11 @@ describe('prompts', () => {
     expect(p).toContain('1 shake');
     expect(p.split(/\s+/).length).toBeLessThanOrEqual(130);
     expect(eraPrompt('Age of Crumbs', [])).toMatch(/never.*real-world religion/i);
+  });
+
+  it('mention the prophecy only when there is one', () => {
+    expect(priestPrompt({ ...ctx(), prophecy: 'The idol shall fall' }, ev)).toContain('The idol shall fall');
+    expect(priestPrompt(ctx(), ev)).not.toMatch(/prophecy/i);
+    expect(eraPrompt('A', [])).not.toMatch(/verdict/);
   });
 });
