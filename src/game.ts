@@ -2,7 +2,8 @@ import type { GenerativeModel } from 'firebase/ai';
 import { makeEraRun } from './ai/eraClient';
 import { EraScheduler, pickUnlock } from './ai/eras';
 import { makePriestCall } from './ai/priestClient';
-import { PriestQueue, summarizeEvents } from './ai/priestQueue';
+import { PriestQueue, summarizeEvents, type PriestCall } from './ai/priestQueue';
+import { HybridStats } from './ai/stats';
 import { clearSave, loadSave, writeSave } from './persist';
 import type { ColonyScene } from './scenes/ColonyScene';
 import { sanitizeAltarText, splitIntoTablets } from './sim/altar';
@@ -24,9 +25,18 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
   hud.setMood(scene.colony.mood);
   for (const a of ages) scene.events.emit('era', a, true);
 
+  const stats = new HybridStats();
+  const priestCall = makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines }));
+  const timedCall: PriestCall = async events => {
+    const t = performance.now();
+    const r = await priestCall(events);
+    stats.latency(r.source, performance.now() - t);
+    return r;
+  };
   const queue = new PriestQueue(
-    makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines })),
+    timedCall,
     (reply, source, events) => {
+      stats.reply(source);
       scene.colony.applyAction(reply.action, reply.target);
       scene.colony.addMood(reply.moodDelta);
       scene.say(reply.speech, source);
@@ -47,7 +57,8 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
     // era calls take priority: no priest call starts while one is in flight
     run: async log => {
       queue.setEraBusy(true);
-      try { return await runEra(log); } finally { queue.setEraBusy(false); }
+      const t = performance.now();
+      try { const r = await runEra(log); stats.era(performance.now() - t); return r; } finally { queue.setEraBusy(false); }
     },
     onEra: r => {
       const era = { ...r, unlock: pickUnlock(ages.map(a => a.unlock), r.unlock) };
@@ -72,6 +83,7 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
     hudAt = time;
     const due = eras.pendingCount() > 0;
     hud.setCountdown(eras.msUntilNext(), eras.isRunning() ? 'writing' : due ? 'waiting' : 'counting');
+    hud.setStats(stats.view());
   });
 
   hud.onAltar(text => {

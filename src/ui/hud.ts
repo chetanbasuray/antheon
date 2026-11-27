@@ -1,3 +1,4 @@
+import type { StatsView } from '../ai/stats';
 import type { EraResult, LogEntry, Source } from '../types';
 import './hud.css';
 
@@ -21,7 +22,15 @@ export class Hud {
         <div class="mood" title="Colony mood"><span>despair</span><i><b></b></i><span>joy</span></div>
         <div class="chip" data-state="checking">checking on-device model…</div>
       </header>
-      <aside class="log" aria-live="polite"><h2>Words of the High Priest</h2><ol></ol></aside>
+      <aside class="log">
+        <section class="meter" aria-label="Hybrid meter">
+          <h2>Hybrid meter</h2>
+          <div class="split"><i data-k="local"></i><i data-k="cloud"></i><i data-k="fallback"></i></div>
+          <p class="meter-rows"></p>
+          <p class="meter-share"></p>
+        </section>
+        <h2>Words of the High Priest</h2><ol aria-live="polite"></ol>
+      </aside>
       <form class="altar" autocomplete="off">
         <label for="altar-input">Sky Altar</label>
         <input id="altar-input" maxlength="200" placeholder="Speak, and your words fall as stone…" />
@@ -72,6 +81,17 @@ export class Hud {
       downloading: `downloading on-device model ${Math.round(progress * 100)}%`,
       unavailable: 'no on-device model: priest uses the cloud',
     }[state];
+  }
+
+  setStats(v: StatsView): void {
+    const total = v.local + v.cloud + v.fallback || 1;
+    for (const k of ['local', 'cloud', 'fallback'] as const) $(this.root, `.split [data-k=${k}]`).style.flexGrow = String(v[k] / total);
+    const sec = (ms: number | null) => (ms === null ? '' : ` · ${(ms / 1000).toFixed(1)} s avg`);
+    $(this.root, '.meter-rows').innerHTML = `<span>🧠 on-device priest: ${v.local}${sec(v.localMs)}</span>`
+      + `<span>☁️ cloud priest: ${v.cloud}${sec(v.cloudMs)}</span><span>📜 canned lines: ${v.fallback}</span>`
+      + `<span>☁️ chronicles written: ${v.eras}${sec(v.eraMs)}</span>`;
+    $(this.root, '.meter-share').textContent = v.local + v.cloud + v.fallback
+      ? `${Math.round(v.localShare * 100)}% of the priest's words never left this device` : '';
   }
 
   setAge(name: string): void { $(this.root, '.age-name').textContent = name; }
