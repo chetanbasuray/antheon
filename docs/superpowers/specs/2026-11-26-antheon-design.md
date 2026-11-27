@@ -50,7 +50,8 @@ the weak spot; the entry bets on idea, design and technical execution.
 ## Constraints
 
 - Free tier only: Gemini Developer API backend (no billing). App Check required (debug provider
-  locally; reCAPTCHA v3 provider for the hosted site, since it's free).
+  locally; reCAPTCHA Enterprise provider for the hosted site: classic v3 keys can no longer be created, and the
+  Enterprise free tier covers 10,000 checks a month without billing).
 - On-device needs desktop Chrome 139+ with `chrome://flags/#prompt-api-for-gemini-nano-multimodal-input`
   enabled and the model downloaded. Judges without this get cloud fallback automatically; the README
   explains how to enable on-device.
