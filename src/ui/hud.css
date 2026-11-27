@@ -18,6 +18,8 @@
 
 .offline { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); margin: 0; max-width: min(560px, calc(100vw - 32px)); background: rgba(20, 28, 51, .9); color: #f6ead2; border-radius: 8px; padding: 6px 14px; font-size: 13px; text-align: center; }
 .offline[hidden] { display: none; }
+.gospel-banner { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); max-width: min(560px, calc(100vw - 32px)); background: rgba(60, 95, 134, .94); color: #f6ead2; border: 0; border-radius: 8px; padding: 8px 16px; font-size: 14px; }
+.gospel-banner[hidden] { display: none; }
 .log { position: absolute; right: 16px; bottom: 84px; width: min(340px, 40vw); max-height: 42vh; overflow: auto; background: rgba(43, 32, 23, .78); color: #f6ead2; border-radius: 8px; padding: 10px 12px; }
 .log h2 { margin: 0 0 6px; font: 600 13px Georgia, serif; color: #e8c983; }
 .meter { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(246, 234, 210, .2); }

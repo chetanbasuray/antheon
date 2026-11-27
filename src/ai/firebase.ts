@@ -1,11 +1,13 @@
 import { initializeApp } from 'firebase/app';
 import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode, type GenerativeModel } from 'firebase/ai';
-import { ERA_SCHEMA, PRIEST_SCHEMA } from './schemas';
+import { ERA_SCHEMA, GOSPEL_SCHEMA, PRIEST_SCHEMA } from './schemas';
 
 const TEXT_EN = [{ type: 'text' as const, languages: ['en'] }];
 
-export function initFirebase(): { priestModel: GenerativeModel; eraModel: GenerativeModel } {
+export interface Models { priestModel: GenerativeModel; gospelModel: GenerativeModel; eraModel: GenerativeModel }
+
+export function initFirebase(): Models {
   const app = initializeApp({
     apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
     authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
@@ -26,9 +28,14 @@ export function initFirebase(): { priestModel: GenerativeModel; eraModel: Genera
     onDeviceParams: { createOptions: { expectedInputs: [...TEXT_EN, { type: 'image' }], expectedOutputs: TEXT_EN }, promptOptions: { responseConstraint: PRIEST_SCHEMA } },
     inCloudParams: { model: 'gemini-3.5-flash-lite', ...json(PRIEST_SCHEMA) },
   });
+  // gospels: batches of priest lines rewritten by the stronger cloud model
+  const gospelModel = getGenerativeModel(ai, {
+    mode: InferenceMode.ONLY_IN_CLOUD,
+    inCloudParams: { model: 'gemini-3.5-flash', ...json(GOSPEL_SCHEMA) },
+  });
   const eraModel = getGenerativeModel(ai, {
     mode: InferenceMode.ONLY_IN_CLOUD,
     inCloudParams: { model: 'gemini-3.5-flash-lite', ...json(ERA_SCHEMA) },
   });
-  return { priestModel, eraModel };
+  return { priestModel, gospelModel, eraModel };
 }

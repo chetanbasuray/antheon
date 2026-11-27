@@ -24,3 +24,13 @@ export const ERA_SCHEMA = {
   },
   required: ['title', 'chronicle', 'ageName', 'unlock', 'prophecy'],
 };
+
+export const GOSPEL_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string' },
+    gospel: { type: 'string' },
+    commandment: { type: 'string' },
+  },
+  required: ['title', 'gospel', 'commandment'],
+};

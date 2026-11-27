@@ -35,3 +35,12 @@ describe('HybridStats', () => {
     expect(new HybridStats().view().localShare).toBe(0);
   });
 });
+
+describe('gospel stats', () => {
+  it('counts gospels and their average time', () => {
+    const s = new HybridStats();
+    expect(s.view()).toMatchObject({ gospels: 0, gospelMs: null });
+    s.gospel(2000); s.gospel(4000);
+    expect(s.view()).toMatchObject({ gospels: 2, gospelMs: 3000 });
+  });
+});

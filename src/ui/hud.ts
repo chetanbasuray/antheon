@@ -1,5 +1,5 @@
 import type { StatsView } from '../ai/stats';
-import type { EraResult, LogEntry, Source, Verdict } from '../types';
+import type { EraResult, Gospel, LogEntry, Source, Verdict } from '../types';
 import './hud.css';
 
 export const BADGE: Record<Source, string> = { local: '🧠 on-device', cloud: '☁️ cloud', fallback: '📜 fallback', unknown: '? unknown' };
@@ -18,6 +18,8 @@ export class Hud {
   private root = document.createElement('div');
   private ages: EraResult[] = [];
   private altarHandler: (text: string) => void = () => {};
+  private gospel?: Gospel;
+  private gospelTimer = 0;
 
   constructor(parent: HTMLElement) {
     this.root.className = 'hud';
@@ -28,6 +30,7 @@ export class Hud {
         <div class="chip" data-state="checking">checking on-device model…</div>
       </header>
       <p class="offline" role="status" hidden>The heavens are silent (offline). The priest still speaks from this device; the scribes wait for the sky to return.</p>
+      <button type="button" class="gospel-banner" hidden></button>
       <aside class="log">
         <section class="meter" aria-label="Hybrid meter">
           <h2>Hybrid meter</h2>
@@ -65,6 +68,7 @@ export class Hud {
       input.value = '';
     });
     $(this.root, '.archive-btn').addEventListener('click', () => this.showArchive());
+    $(this.root, '.gospel-banner').addEventListener('click', () => this.showGospelScroll());
     this.root.addEventListener('click', e => {
       const t = e.target as HTMLElement;
       if (t.matches('.continue')) $(this.root, '.scroll-overlay').hidden = true;
@@ -102,6 +106,7 @@ export class Hud {
     const sec = (ms: number | null) => (ms === null ? '' : ` · ${(ms / 1000).toFixed(1)} s avg`);
     $(this.root, '.meter-rows').innerHTML = `<span>🧠 on-device priest: ${v.local}${sec(v.localMs)}</span>`
       + `<span>☁️ cloud priest: ${v.cloud}${sec(v.cloudMs)}</span><span>📜 canned lines: ${v.fallback}</span>`
+      + `<span>☁️ gospels: ${v.gospels}${sec(v.gospelMs)}</span>`
       + `<span>☁️ chronicles written: ${v.eras}${sec(v.eraMs)}</span>`;
     $(this.root, '.meter-share').textContent = v.local + v.cloud + v.fallback
       ? `${Math.round(v.localShare * 100)}% of the priest's words never left this device` : '';
@@ -128,6 +133,26 @@ export class Hud {
     const ol = $(this.root, '.log ol');
     ol.prepend(li);
     while (ol.children.length > 30) ol.lastElementChild!.remove();
+  }
+
+  /** Non-blocking: a banner in the sky for a few seconds; click it to read the gospel. */
+  showGospel(g: Gospel): void {
+    this.gospel = g;
+    const b = $(this.root, '.gospel-banner');
+    b.textContent = `☁️ A new gospel descends from the cloud: “${g.title}” (read)`;
+    b.hidden = false;
+    clearTimeout(this.gospelTimer);
+    this.gospelTimer = window.setTimeout(() => { b.hidden = true; }, 12000);
+  }
+
+  private showGospelScroll(): void {
+    if (!this.gospel) return;
+    const g = this.gospel;
+    $(this.root, '.gospel-banner').hidden = true;
+    $(this.root, '.scroll').innerHTML = `<p class="kicker">A gospel from the cloud, made from ${g.lines} on-device priest lines</p><h2>${esc(g.title)}</h2>
+      <p class="chronicle">${esc(g.gospel)}</p><p class="prophecy">Commandment: ${esc(g.commandment)}</p>
+      <button type="button" class="continue">Continue</button>`;
+    $(this.root, '.scroll-overlay').hidden = false;
   }
 
   setAges(ages: EraResult[]): void {

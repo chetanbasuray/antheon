@@ -1,6 +1,7 @@
-import type { GenerativeModel } from 'firebase/ai';
 import { makeEraRun } from './ai/eraClient';
 import { EraScheduler, eraLogEntry, pickUnlock } from './ai/eras';
+import type { Models } from './ai/firebase';
+import { GospelScheduler, gospelLogEntry, makeGospelRun } from './ai/gospels';
 import { makePriestCall } from './ai/priestClient';
 import { PriestQueue, summarizeEvents, type PriestCall } from './ai/priestQueue';
 import { HybridStats } from './ai/stats';
@@ -14,7 +15,7 @@ import type { Hud } from './ui/hud';
 const FIRST_AGE = 'The First Age';
 const TABLET_GAP_MS = 700;
 
-export function startGame(scene: ColonyScene, models: { priestModel: GenerativeModel; eraModel: GenerativeModel }, hud: Hud, sound: Sound): void {
+export function startGame(scene: ColonyScene, models: Models, hud: Hud, sound: Sound): void {
   const save = loadSave();
   const ages: EraResult[] = save?.ages ?? [];
   const lastLines: string[] = [];
@@ -27,7 +28,8 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
   for (const a of ages) scene.events.emit('era', a, true);
 
   const stats = new HybridStats();
-  const priestCall = makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines, prophecy: ages.at(-1)?.prophecy }));
+  let commandment: string | undefined;
+  const priestCall = makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines, prophecy: ages.at(-1)?.prophecy, commandment }));
   const timedCall: PriestCall = async events => {
     const t = performance.now();
     const r = await priestCall(events);
@@ -48,6 +50,7 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
       hud.addLog(entry);
       hud.setMood(scene.colony.mood);
       eras.record(entry);
+      gospels.record(entry);
       persist();
     },
     Date.now,
@@ -77,6 +80,19 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
     now: Date.now,
   });
 
+  const runGospel = makeGospelRun(models.gospelModel, ageName);
+  const gospels = new GospelScheduler({
+    run: async lines => { const t = performance.now(); const g = await runGospel(lines); stats.gospel(performance.now() - t); return g; },
+    onGospel: g => {
+      commandment = g.commandment;
+      hud.showGospel(g);
+      hud.addLog(gospelLogEntry(g, Date.now()));
+      sound.play('chime');
+    },
+    isOnline: () => navigator.onLine,
+    now: Date.now,
+  });
+
   const CUE = { tablet: 'chime', cursor_shake: 'rumble', squish: 'squish' } as const;
   scene.events.on('game-event', (e: GameEvent) => {
     if (e.kind in CUE) sound.play(CUE[e.kind as keyof typeof CUE]);
@@ -92,6 +108,7 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
   scene.events.on('update', (time: number) => {
     queue.tick();
     void eras.tick();
+    if (!eras.isRunning()) void gospels.tick();
     if (time - hudAt < 250) return;
     hudAt = time;
     const due = eras.pendingCount() > 0;
