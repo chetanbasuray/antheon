@@ -75,6 +75,11 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
 
   scene.events.on('game-event', (e: GameEvent) => queue.push(e));
 
+  const showOnline = () => { scene.setOffline(!navigator.onLine); hud.setOffline(!navigator.onLine); };
+  addEventListener('online', showOnline);
+  addEventListener('offline', showOnline);
+  if (!navigator.onLine) showOnline();
+
   let hudAt = 0;
   scene.events.on('update', (time: number) => {
     queue.tick();

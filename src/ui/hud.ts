@@ -22,6 +22,7 @@ export class Hud {
         <div class="mood" title="Colony mood"><span>despair</span><i><b></b></i><span>joy</span></div>
         <div class="chip" data-state="checking">checking on-device model…</div>
       </header>
+      <p class="offline" role="status" hidden>The heavens are silent (offline). The priest still speaks from this device; the scribes wait for the sky to return.</p>
       <aside class="log">
         <section class="meter" aria-label="Hybrid meter">
           <h2>Hybrid meter</h2>
@@ -93,6 +94,8 @@ export class Hud {
     $(this.root, '.meter-share').textContent = v.local + v.cloud + v.fallback
       ? `${Math.round(v.localShare * 100)}% of the priest's words never left this device` : '';
   }
+
+  setOffline(offline: boolean): void { $(this.root, '.offline').hidden = !offline; }
 
   setAge(name: string): void { $(this.root, '.age-name').textContent = name; }
 

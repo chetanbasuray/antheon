@@ -28,6 +28,7 @@ export class ColonyScene extends Phaser.Scene {
   private antsG!: Phaser.GameObjects.Graphics;
   private sparks!: Phaser.GameObjects.Particles.ParticleEmitter;
   private bubble?: Phaser.GameObjects.Container;
+  private night!: Phaser.GameObjects.Container;
 
   constructor() { super('colony'); }
 
@@ -35,6 +36,11 @@ export class ColonyScene extends Phaser.Scene {
     this.colony = new Colony(Date.now() & 0xffff);
     this.drawWorld();
     this.antsG = this.add.graphics().setDepth(5);
+    // offline: the sky darkens and stars come out (the heavens are silent)
+    const dusk = this.add.graphics().fillStyle(0x141c33, 0.72).fillRect(0, 0, W, SKY_H);
+    const stars = this.add.graphics().fillStyle(0xfff6d5, 0.9);
+    for (let i = 0; i < 40; i++) stars.fillCircle(Phaser.Math.Between(4, W - 4), Phaser.Math.Between(4, SKY_H - 30), Math.random() < 0.2 ? 1.6 : 1);
+    this.night = this.add.container(0, 0, [dusk, stars]).setDepth(1).setAlpha(0);
 
     const dot = this.make.graphics({}, false);
     dot.fillStyle(0xffffff).fillCircle(3, 3, 3).generateTexture('spark', 6, 6).destroy();
@@ -76,6 +82,10 @@ export class ColonyScene extends Phaser.Scene {
     this.drawAnts(time);
     const p = this.priest();
     if (this.bubble && p) this.bubble.setPosition(Phaser.Math.Clamp(p.x, 130, W - 130), Math.max(SKY_H - 20, p.y - 18));
+  }
+
+  setOffline(offline: boolean): void {
+    this.tweens.add({ targets: this.night, alpha: offline ? 1 : 0, duration: 1500 });
   }
 
   /** Speech bubble over the priest ant, tagged with which model answered. */
