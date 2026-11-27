@@ -37,6 +37,25 @@ describe('PriestQueue', () => {
     expect(s.calls).toHaveLength(2);
   });
 
+  it('waits 6s after a blocked or invalid (fallback) reply too', async () => {
+    const s = setup();
+    s.q.push(ev('squish')); s.resolve('fallback'); await flush();
+    s.setT(2000); s.q.push(ev('cursor_near'));
+    expect(s.calls).toHaveLength(1);
+    s.setT(6000); s.q.tick();
+    expect(s.calls).toHaveLength(2);
+  });
+
+  it('waits 6s after a failed call before trying again', async () => {
+    let n = 0;
+    const s = setup(() => { n++; return Promise.reject(new Error('503')); });
+    s.q.push(ev('squish')); await flush();
+    s.setT(2000); s.q.push(ev('cursor_near')); await flush();
+    expect(n).toBe(1);
+    s.setT(6000); s.q.tick(); await flush();
+    expect(n).toBe(2);
+  });
+
   it('does not wait after a local reply', async () => {
     const s = setup();
     s.q.push(ev('squish')); s.resolve('local'); await flush();

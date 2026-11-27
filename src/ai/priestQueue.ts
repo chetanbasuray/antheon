@@ -45,10 +45,12 @@ export class PriestQueue {
     this.inFlight = true;
     this.call(events).then(
       ({ reply, source }) => {
-        if (source === 'cloud') this.cloudReadyAt = this.now() + CLOUD_GAP_MS;
+        // quota guard: only an on-device reply is free; cloud, blocked or invalid replies all spend a call
+        if (source !== 'local') this.cloudReadyAt = this.now() + CLOUD_GAP_MS;
         this.onReply(reply, source, events);
       },
       err => {
+        this.cloudReadyAt = this.now() + CLOUD_GAP_MS;
         if (isQuotaError(err)) this.fallbackUntil = this.now() + QUOTA_BACKOFF_MS;
         this.onReply(cannedReply(events.map(e => e.kind)), 'fallback', events);
       },
