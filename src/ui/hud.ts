@@ -115,7 +115,7 @@ export class Hud {
   setCountdown(ms: number, status: 'counting' | 'writing' | 'waiting'): void {
     const s = Math.ceil(ms / 1000);
     $(this.root, '.countdown').textContent =
-      status === 'writing' ? 'The scribes are writing…'
+      status === 'writing' ? '☁️ The cloud scribes are writing the chronicle…'
       : status === 'waiting' ? 'The scribes await a sign from the heavens'
       : `era ends in ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   }

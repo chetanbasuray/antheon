@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EraScheduler, pickUnlock } from '../src/ai/eras';
+import { EraScheduler, eraLogEntry, pickUnlock } from '../src/ai/eras';
 import type { EraResult, LogEntry } from '../src/types';
 
 const flush = () => new Promise(r => setTimeout(r, 0));
@@ -85,5 +85,18 @@ describe('pickUnlock', () => {
   it('picks the first unused unlock when the suggestion is used', () => { expect(pickUnlock(['sugar_temple'], 'sugar_temple')).toBe('paperclip_monument'); });
   it('repeats the suggestion when all are used', () => {
     expect(pickUnlock(['paperclip_monument', 'sugar_temple', 'leaf_banners', 'crumb_pyramid', 'tunnel_cathedral', 'cursor_idol'], 'leaf_banners')).toBe('leaf_banners');
+  });
+});
+
+describe('era log entry', () => {
+  it('shows a finished era in the priest log as a cloud entry', () => {
+    const e = eraLogEntry({ ...result, title: 'The Chronicle of Crumbs', verdict: 'fulfilled' }, 42);
+    expect(e).toMatchObject({ at: 42, source: 'cloud' });
+    expect(e.speech).toContain('The Chronicle of Crumbs');
+    expect(e.events).toMatch(/chronicle/);
+    expect(e.events).toContain('Age of Crumbs');
+    expect(e.events).toContain('sugar temple');
+    expect(e.events).toContain('fulfilled');
+    expect(eraLogEntry(result, 1).events).not.toMatch(/prophecy/);
   });
 });

@@ -1,6 +1,6 @@
 import type { GenerativeModel } from 'firebase/ai';
 import { makeEraRun } from './ai/eraClient';
-import { EraScheduler, pickUnlock } from './ai/eras';
+import { EraScheduler, eraLogEntry, pickUnlock } from './ai/eras';
 import { makePriestCall } from './ai/priestClient';
 import { PriestQueue, summarizeEvents, type PriestCall } from './ai/priestQueue';
 import { HybridStats } from './ai/stats';
@@ -68,6 +68,7 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
       hud.setAge(era.ageName);
       hud.setAges(ages);
       hud.showChronicle(era);
+      hud.addLog(eraLogEntry(era, Date.now()));
       scene.events.emit('era', era, false);
       sound.play('choir');
       persist();

@@ -59,3 +59,10 @@ export function pickUnlock(used: Unlock[], suggested: Unlock): Unlock {
   if (!used.includes(suggested)) return suggested;
   return UNLOCKS.find(u => !used.includes(u)) ?? suggested;
 }
+
+/** A finished era as a line in the priest log, so the cloud's work shows next to the on-device lines. */
+export function eraLogEntry(era: EraResult, at: number): LogEntry {
+  const parts = ['cloud chronicle', `new age: ${era.ageName}`, `monument: ${era.unlock.replace(/_/g, ' ')}`];
+  if (era.verdict) parts.push(`last prophecy ${era.verdict}`);
+  return { at, source: 'cloud', speech: `The scribes wrote “${era.title}”.`, events: parts.join(' · ') };
+}
