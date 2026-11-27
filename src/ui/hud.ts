@@ -43,6 +43,7 @@ export class Hud {
       </form>
       <nav class="tools">
         <button type="button" class="archive-btn">Chronicles (0)</button>
+        <button type="button" class="mute-btn" aria-pressed="false">Sound: on</button>
         <button type="button" class="reset-btn">New colony</button>
       </nav>
       <div class="scroll-overlay" hidden><article class="scroll"></article></div>
@@ -75,6 +76,12 @@ export class Hud {
     $(this.root, '.found').addEventListener('click', () => { $(this.root, '.start').remove(); fn(); }, { once: true });
   }
   onAltar(fn: (text: string) => void): void { this.altarHandler = fn; }
+  onMute(fn: () => void): void { $(this.root, '.mute-btn').addEventListener('click', fn); }
+  setMuted(m: boolean): void {
+    const b = $(this.root, '.mute-btn');
+    b.textContent = m ? 'Sound: off' : 'Sound: on';
+    b.setAttribute('aria-pressed', String(m));
+  }
   onReset(fn: () => void): void { $(this.root, '.reset-btn').addEventListener('click', fn); }
 
   setChip(state: Chip, progress = 0): void {

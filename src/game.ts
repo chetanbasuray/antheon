@@ -8,12 +8,13 @@ import { clearSave, loadSave, writeSave } from './persist';
 import type { ColonyScene } from './scenes/ColonyScene';
 import { sanitizeAltarText, splitIntoTablets } from './sim/altar';
 import type { EraResult, GameEvent, LogEntry } from './types';
+import type { Sound } from './sound';
 import type { Hud } from './ui/hud';
 
 const FIRST_AGE = 'The First Age';
 const TABLET_GAP_MS = 700;
 
-export function startGame(scene: ColonyScene, models: { priestModel: GenerativeModel; eraModel: GenerativeModel }, hud: Hud): void {
+export function startGame(scene: ColonyScene, models: { priestModel: GenerativeModel; eraModel: GenerativeModel }, hud: Hud, sound: Sound): void {
   const save = loadSave();
   const ages: EraResult[] = save?.ages ?? [];
   const lastLines: string[] = [];
@@ -37,6 +38,7 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
     timedCall,
     (reply, source, events) => {
       stats.reply(source);
+      sound.play('murmur');
       scene.colony.applyAction(reply.action, reply.target);
       scene.colony.addMood(reply.moodDelta);
       scene.say(reply.speech, source);
@@ -67,13 +69,18 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
       hud.setAges(ages);
       hud.showChronicle(era);
       scene.events.emit('era', era, false);
+      sound.play('choir');
       persist();
     },
     isOnline: () => navigator.onLine,
     now: Date.now,
   });
 
-  scene.events.on('game-event', (e: GameEvent) => queue.push(e));
+  const CUE = { tablet: 'chime', cursor_shake: 'rumble', squish: 'squish' } as const;
+  scene.events.on('game-event', (e: GameEvent) => {
+    if (e.kind in CUE) sound.play(CUE[e.kind as keyof typeof CUE]);
+    queue.push(e);
+  });
 
   const showOnline = () => { scene.setOffline(!navigator.onLine); hud.setOffline(!navigator.onLine); };
   addEventListener('online', showOnline);
