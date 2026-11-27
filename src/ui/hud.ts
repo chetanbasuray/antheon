@@ -2,7 +2,7 @@ import type { EraResult, LogEntry, Source } from '../types';
 import './hud.css';
 
 export const BADGE: Record<Source, string> = { local: '🧠 on-device', cloud: '☁️ cloud', fallback: '📜 fallback', unknown: '? unknown' };
-type Chip = 'checking' | 'ready' | 'downloading' | 'unavailable';
+type Chip = 'checking' | 'ready' | 'downloadable' | 'downloading' | 'unavailable';
 
 const $ = <T extends HTMLElement>(root: ParentNode, sel: string) => root.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
@@ -68,6 +68,7 @@ export class Hud {
     chip.textContent = {
       checking: 'checking on-device model…',
       ready: 'on-device model ready',
+      downloadable: 'on-device model not downloaded yet: priest uses the cloud',
       downloading: `downloading on-device model ${Math.round(progress * 100)}%`,
       unavailable: 'no on-device model: priest uses the cloud',
     }[state];

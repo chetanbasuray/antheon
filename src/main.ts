@@ -21,7 +21,7 @@ const hud = new Hud(document.body);
 async function checkDevice(): Promise<void> {
   const lm = (globalThis as { LanguageModel?: { availability(o: object): Promise<string> } }).LanguageModel;
   const a = lm ? await lm.availability({ expectedInputs: TEXT_EN, expectedOutputs: TEXT_EN }).catch(() => 'unavailable') : 'unavailable';
-  hud.setChip(a === 'available' ? 'ready' : a === 'unavailable' ? 'unavailable' : 'downloading');
+  hud.setChip(a === 'available' ? 'ready' : a === 'downloadable' ? 'downloadable' : a === 'downloading' ? 'downloading' : 'unavailable');
 }
 void checkDevice();
 

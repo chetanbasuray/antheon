@@ -12,6 +12,7 @@ const NEAR_PX = 150;
 const NEAR_EVERY_MS = 2000;
 const TABLET_STAYS_MS = 20_000;
 const ANT_COLOR = 0x23150c;
+const ANT_SCALE = 1.5;
 const BUILD_MS = 30_000;
 
 /** Draws the colony and turns pointer input into reflexes + `game-event` emissions. */
@@ -192,11 +193,11 @@ export class ColonyScene extends Phaser.Scene {
       if (!a.alive) continue;
       const head = Math.atan2(a.vy, a.vx);
       const cos = Math.cos(head), sin = Math.sin(head);
-      const s = a === priest ? 1.35 : 1;
+      const s = (a === priest ? 1.35 : 1) * ANT_SCALE;
       const at = (f: number, side = 0) => [a.x + (cos * f - sin * side) * s, a.y + (sin * f + cos * side) * s] as const;
       const moving = Math.hypot(a.vx, a.vy) > 8;
       const phase = moving ? Math.sin(time / 60 + a.id) * 1.6 : 0;
-      g.lineStyle(1, ANT_COLOR);
+      g.lineStyle(1.4, ANT_COLOR);
       for (const f of [-1.5, 0, 1.5]) {
         const [bx, by] = at(f);
         const sw = f === 0 ? -phase : phase;
@@ -210,7 +211,7 @@ export class ColonyScene extends Phaser.Scene {
       const [tx, ty] = at(0); g.fillCircle(tx, ty, 1.8 * s);
       const [hx, hy] = at(3.4); g.fillCircle(hx, hy, 2.2 * s);
       if (a === priest) { // tiny pointed hat
-        g.fillStyle(0xe2b13c).fillTriangle(hx - 3, hy - 2, hx + 3, hy - 2, hx, hy - 9);
+        g.fillStyle(0xe2b13c).fillTriangle(hx - 4, hy - 3, hx + 4, hy - 3, hx, hy - 12);
       }
       if ((a.state === 'celebrate' || a.state === 'worship') && Math.random() < 0.012) this.sparks.emitParticleAt(a.x, a.y - 4, 1);
     }

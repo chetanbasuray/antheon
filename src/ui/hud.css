@@ -13,7 +13,7 @@
 .chip { font-size: 12px; }
 .chip::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background: #a99; vertical-align: 1px; }
 .chip[data-state=ready]::before { background: #4f9a3a; }
-.chip[data-state=downloading]::before { background: #d8a23a; }
+.chip[data-state=downloading]::before, .chip[data-state=downloadable]::before { background: #d8a23a; }
 .chip[data-state=unavailable]::before { background: #6c8fb8; }
 
 .log { position: absolute; right: 16px; bottom: 84px; width: min(340px, 40vw); max-height: 42vh; overflow: auto; background: rgba(43, 32, 23, .78); color: #f6ead2; border-radius: 8px; padding: 10px 12px; }
