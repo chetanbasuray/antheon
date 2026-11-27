@@ -20,6 +20,17 @@
 .offline[hidden] { display: none; }
 .gospel-banner { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); max-width: min(560px, calc(100vw - 32px)); background: rgba(60, 95, 134, .94); color: #f6ead2; border: 0; border-radius: 8px; padding: 8px 16px; font-size: 14px; }
 .gospel-banner[hidden] { display: none; }
+.gospel-banner.falling { animation: gospel-fall 9s ease-in forwards; }
+.gospel-banner.falling:hover { animation-play-state: paused; }
+@keyframes gospel-fall {
+  0%, 25% { top: 64px; opacity: 1; }
+  85% { opacity: 1; }
+  100% { top: calc(100vh - 140px); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .gospel-banner.falling { animation: gospel-fade 9s linear forwards; } }
+@keyframes gospel-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.log li.readable { cursor: pointer; }
+.log li.readable:hover, .log li.readable:focus-visible { background: rgba(95, 143, 198, .18); outline: none; }
 .log { position: absolute; right: 16px; bottom: 84px; width: min(340px, 40vw); max-height: 42vh; overflow: auto; background: rgba(43, 32, 23, .78); color: #f6ead2; border-radius: 8px; padding: 10px 12px; }
 .log h2 { margin: 0 0 6px; font: 600 13px Georgia, serif; color: #e8c983; }
 .meter { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(246, 234, 210, .2); }

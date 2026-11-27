@@ -1,0 +1,34 @@
+// @vitest-environment jsdom
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { Hud } from '../src/ui/hud';
+import { gospelLogEntry } from '../src/ai/gospels';
+import type { Gospel } from '../src/types';
+
+vi.mock('../src/ui/hud.css', () => ({}));
+const g: Gospel = { title: 'Book of Crumbs', gospel: 'And the god shook.', commandment: 'Fear the shaking hand', lines: 9 };
+
+describe('gospel in the HUD', () => {
+  let hud: Hud;
+  beforeEach(() => {
+    document.body.innerHTML = '';
+    window.matchMedia = (() => ({ matches: false })) as unknown as typeof window.matchMedia;
+    hud = new Hud(document.body);
+  });
+  const $ = (s: string) => document.querySelector(s) as HTMLElement;
+
+  it('the banner falls and is gone once the fall ends', () => {
+    hud.showGospel(g);
+    const b = $('.gospel-banner');
+    expect(b.hidden).toBe(false);
+    expect(b.classList.contains('falling')).toBe(true);
+    b.dispatchEvent(new Event('animationend'));
+    expect(b.hidden).toBe(true);
+  });
+
+  it('a gospel log entry opens the gospel when clicked', () => {
+    hud.addLog(gospelLogEntry(g, 1), g);
+    ($('.log li') as HTMLElement).click();
+    expect($('.scroll-overlay').hidden).toBe(false);
+    expect($('.scroll').textContent).toContain('Fear the shaking hand');
+  });
+});

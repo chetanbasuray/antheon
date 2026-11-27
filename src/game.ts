@@ -86,7 +86,7 @@ export function startGame(scene: ColonyScene, models: Models, hud: Hud, sound: S
     onGospel: g => {
       commandment = g.commandment;
       hud.showGospel(g);
-      hud.addLog(gospelLogEntry(g, Date.now()));
+      hud.addLog(gospelLogEntry(g, Date.now()), g);
       sound.play('chime');
     },
     isOnline: () => navigator.onLine,

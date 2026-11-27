@@ -19,7 +19,6 @@ export class Hud {
   private ages: EraResult[] = [];
   private altarHandler: (text: string) => void = () => {};
   private gospel?: Gospel;
-  private gospelTimer = 0;
 
   constructor(parent: HTMLElement) {
     this.root.className = 'hud';
@@ -68,7 +67,9 @@ export class Hud {
       input.value = '';
     });
     $(this.root, '.archive-btn').addEventListener('click', () => this.showArchive());
-    $(this.root, '.gospel-banner').addEventListener('click', () => this.showGospelScroll());
+    const banner = $(this.root, '.gospel-banner');
+    banner.addEventListener('click', () => { if (this.gospel) this.showGospelScroll(this.gospel); });
+    banner.addEventListener('animationend', () => { banner.hidden = true; banner.classList.remove('falling'); });
     this.root.addEventListener('click', e => {
       const t = e.target as HTMLElement;
       if (t.matches('.continue')) $(this.root, '.scroll-overlay').hidden = true;
@@ -127,27 +128,33 @@ export class Hud {
 
   setMood(mood: number): void { $(this.root, '.mood b').style.width = `${((mood + 10) / 20) * 100}%`; }
 
-  addLog(e: LogEntry): void {
+  /** A gospel entry is clickable and opens that gospel again. */
+  addLog(e: LogEntry, gospel?: Gospel): void {
     const li = document.createElement('li');
-    li.innerHTML = `<span class="badge" data-source="${e.source}">${BADGE[e.source]}</span> <q>${esc(e.speech)}</q><small>${esc(e.events)}</small>`;
+    li.innerHTML = `<span class="badge" data-source="${e.source}">${BADGE[e.source]}</span> <q>${esc(e.speech)}</q><small>${esc(e.events)}${gospel ? ' · click to read' : ''}</small>`;
+    if (gospel) {
+      li.className = 'readable';
+      li.tabIndex = 0;
+      li.addEventListener('click', () => this.showGospelScroll(gospel));
+      li.addEventListener('keydown', k => { if (k.key === 'Enter') this.showGospelScroll(gospel); });
+    }
     const ol = $(this.root, '.log ol');
     ol.prepend(li);
     while (ol.children.length > 30) ol.lastElementChild!.remove();
   }
 
-  /** Non-blocking: a banner in the sky for a few seconds; click it to read the gospel. */
+  /** Non-blocking: the banner falls from the sky and fades; click it while it falls to read. */
   showGospel(g: Gospel): void {
     this.gospel = g;
     const b = $(this.root, '.gospel-banner');
     b.textContent = `☁️ A new gospel descends from the cloud: “${g.title}” (read)`;
+    b.classList.remove('falling');
+    void b.offsetWidth; // restart the fall if a gospel is already falling
     b.hidden = false;
-    clearTimeout(this.gospelTimer);
-    this.gospelTimer = window.setTimeout(() => { b.hidden = true; }, 12000);
+    b.classList.add('falling');
   }
 
-  private showGospelScroll(): void {
-    if (!this.gospel) return;
-    const g = this.gospel;
+  private showGospelScroll(g: Gospel): void {
     $(this.root, '.gospel-banner').hidden = true;
     $(this.root, '.scroll').innerHTML = `<p class="kicker">A gospel from the cloud, made from ${g.lines} on-device priest lines</p><h2>${esc(g.title)}</h2>
       <p class="chronicle">${esc(g.gospel)}</p><p class="prophecy">Commandment: ${esc(g.commandment)}</p>
