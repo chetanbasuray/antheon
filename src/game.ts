@@ -1,7 +1,8 @@
-import type { GenerativeModel } from 'firebase/ai';
 import { makeEraRun } from './ai/eraClient';
 import { EraScheduler, eraLogEntry, pickUnlock } from './ai/eras';
+import type { Models } from './ai/firebase';
 import { makePriestCall } from './ai/priestClient';
+import { makeRoutedCall } from './ai/priestRouter';
 import { PriestQueue, summarizeEvents, type PriestCall } from './ai/priestQueue';
 import { HybridStats } from './ai/stats';
 import { clearSave, loadSave, writeSave } from './persist';
@@ -14,7 +15,7 @@ import type { Hud } from './ui/hud';
 const FIRST_AGE = 'The First Age';
 const TABLET_GAP_MS = 700;
 
-export function startGame(scene: ColonyScene, models: { priestModel: GenerativeModel; eraModel: GenerativeModel }, hud: Hud, sound: Sound): void {
+export function startGame(scene: ColonyScene, models: Models, hud: Hud, sound: Sound): void {
   const save = loadSave();
   const ages: EraResult[] = save?.ages ?? [];
   const lastLines: string[] = [];
@@ -27,7 +28,8 @@ export function startGame(scene: ColonyScene, models: { priestModel: GenerativeM
   for (const a of ages) scene.events.emit('era', a, true);
 
   const stats = new HybridStats();
-  const priestCall = makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines, prophecy: ages.at(-1)?.prophecy }));
+  const context = () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines, prophecy: ages.at(-1)?.prophecy });
+  const priestCall = makeRoutedCall(makePriestCall(models.priestModel, context), makePriestCall(models.oracleModel, context), () => navigator.onLine);
   const timedCall: PriestCall = async events => {
     const t = performance.now();
     const r = await priestCall(events);
