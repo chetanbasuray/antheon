@@ -5,3 +5,4 @@ dist/
 .superpowers/
 .firebase/
 *-debug.log
+docs/video/audio/
