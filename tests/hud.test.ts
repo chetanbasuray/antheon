@@ -31,4 +31,13 @@ describe('gospel in the HUD', () => {
     expect($('.scroll-overlay').hidden).toBe(false);
     expect($('.scroll').textContent).toContain('Fear the shaking hand');
   });
+
+  it('meter rows still at 0 say when they will move', () => {
+    hud.setStats({ local: 3, cloud: 0, fallback: 0, localShare: 1, localMs: 900, cloudMs: null, eras: 0, eraMs: null, gospels: 0, gospelMs: null });
+    const t = $('.meter-rows').textContent!;
+    expect(t).toMatch(/cloud priest: 0 · when Nano is missing/);
+    expect(t).toMatch(/gospels: 0 · every 8–12 priest lines/);
+    expect(t).toMatch(/chronicles written: 0 · when the era ends \(or press E\)/);
+    expect(t).toMatch(/on-device priest: 3 · 0.9 s avg/);
+  });
 });

@@ -105,10 +105,13 @@ export class Hud {
     const total = v.local + v.cloud + v.fallback || 1;
     for (const k of ['local', 'cloud', 'fallback'] as const) $(this.root, `.split [data-k=${k}]`).style.flexGrow = String(v[k] / total);
     const sec = (ms: number | null) => (ms === null ? '' : ` · ${(ms / 1000).toFixed(1)} s avg`);
-    $(this.root, '.meter-rows').innerHTML = `<span>🧠 on-device priest: ${v.local}${sec(v.localMs)}</span>`
-      + `<span>☁️ cloud priest: ${v.cloud}${sec(v.cloudMs)}</span><span>📜 canned lines: ${v.fallback}</span>`
-      + `<span>☁️ gospels: ${v.gospels}${sec(v.gospelMs)}</span>`
-      + `<span>☁️ chronicles written: ${v.eras}${sec(v.eraMs)}</span>`;
+    // a row still at 0 says when it will move, so it doesn't look broken
+    const row = (label: string, n: number, ms: number | null, when: string) => `<span>${label}: ${n}${n ? sec(ms) : ` · ${when}`}</span>`;
+    $(this.root, '.meter-rows').innerHTML = row('🧠 on-device priest', v.local, v.localMs, 'needs Gemini Nano in Chrome')
+      + row('☁️ cloud priest', v.cloud, v.cloudMs, 'when Nano is missing')
+      + row('📜 canned lines', v.fallback, null, 'if a reply is unusable')
+      + row('☁️ gospels', v.gospels, v.gospelMs, 'every 8–12 priest lines')
+      + row('☁️ chronicles written', v.eras, v.eraMs, 'when the era ends (or press E)');
     $(this.root, '.meter-share').textContent = v.local + v.cloud + v.fallback
       ? `${Math.round(v.localShare * 100)}% of the priest's words never left this device` : '';
   }

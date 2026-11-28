@@ -5,10 +5,13 @@ import { gospelPrompt } from './prompts';
 const MAX_PENDING = 60;
 const MAX_WORDS = 80;
 const RETRY_MS = 15000;
+const TIMEOUT_MS = 45000; // slowest seen live: ~22 s
 
 interface Opts {
   run: (lines: LogEntry[]) => Promise<Gospel>;
   onGospel: (g: Gospel) => void;
+  /** a request failed or timed out; n lines wait for the retry */
+  onFail?: (n: number) => void;
   isOnline: () => boolean;
   now: () => number;
   rng?: () => number;
@@ -38,12 +41,15 @@ export class GospelScheduler {
     this.running = true;
     const batch = this.pending.slice();
     try {
-      const g = await this.o.run(batch);
+      let timer = 0;
+      const timeout = new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error('gospel: timeout')), TIMEOUT_MS) as unknown as number; });
+      const g = await Promise.race([this.o.run(batch), timeout]).finally(() => clearTimeout(timer));
       this.pending = this.pending.slice(batch.length);
       this.gap = this.nextGap();
       this.o.onGospel(g);
     } catch {
       this.retryAt = this.o.now() + RETRY_MS;
+      this.o.onFail?.(batch.length);
     } finally {
       this.running = false;
     }

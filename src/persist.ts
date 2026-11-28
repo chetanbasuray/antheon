@@ -1,13 +1,14 @@
-import type { EraResult } from './types';
+import type { EraResult, Gospel } from './types';
 
-export interface Save { ages: EraResult[]; mood: number }
+export interface Save { ages: EraResult[]; mood: number; gospels: Gospel[] }
 const KEY = 'antheon-save';
 
 /** Never throws: private mode, blocked storage or corrupt data all mean "no save". */
 export function loadSave(): Save | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Save | null;
-    return s && Array.isArray(s.ages) && typeof s.mood === 'number' ? s : null;
+    if (!s || !Array.isArray(s.ages) || typeof s.mood !== 'number') return null;
+    return { ...s, gospels: Array.isArray(s.gospels) ? s.gospels : [] }; // saves from before gospels have none
   } catch { return null; }
 }
 

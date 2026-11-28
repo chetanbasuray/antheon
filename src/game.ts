@@ -8,11 +8,12 @@ import { HybridStats } from './ai/stats';
 import { clearSave, loadSave, writeSave } from './persist';
 import type { ColonyScene } from './scenes/ColonyScene';
 import { sanitizeAltarText, splitIntoTablets } from './sim/altar';
-import type { EraResult, GameEvent, LogEntry } from './types';
+import type { EraResult, GameEvent, Gospel, LogEntry } from './types';
 import type { Sound } from './sound';
 import type { Hud } from './ui/hud';
 
 const FIRST_AGE = 'The First Age';
+const KEEP_GOSPELS = 20;
 const TABLET_GAP_MS = 700;
 
 export function startGame(scene: ColonyScene, models: Models, hud: Hud, sound: Sound): void {
@@ -20,7 +21,8 @@ export function startGame(scene: ColonyScene, models: Models, hud: Hud, sound: S
   const ages: EraResult[] = save?.ages ?? [];
   const lastLines: string[] = [];
   const ageName = () => ages.at(-1)?.ageName ?? FIRST_AGE;
-  const persist = () => writeSave({ ages, mood: scene.colony.mood });
+  const gospelBook: Gospel[] = save?.gospels ?? [];
+  const persist = () => writeSave({ ages, mood: scene.colony.mood, gospels: gospelBook });
   if (save) scene.colony.addMood(save.mood);
   hud.setAge(ageName());
   hud.setAges(ages);
@@ -28,7 +30,8 @@ export function startGame(scene: ColonyScene, models: Models, hud: Hud, sound: S
   for (const a of ages) scene.events.emit('era', a, true);
 
   const stats = new HybridStats();
-  let commandment: string | undefined;
+  let commandment = gospelBook.at(-1)?.commandment;
+  for (const g of gospelBook) hud.addLog(gospelLogEntry(g, Date.now()), g);
   const priestCall = makePriestCall(models.priestModel, () => ({ ageName: ageName(), mood: scene.colony.mood, lastLines, prophecy: ages.at(-1)?.prophecy, commandment }));
   const timedCall: PriestCall = async events => {
     const t = performance.now();
@@ -80,14 +83,25 @@ export function startGame(scene: ColonyScene, models: Models, hud: Hud, sound: S
     now: Date.now,
   });
 
+  let failing = false;
   const runGospel = makeGospelRun(models.gospelModel, ageName);
   const gospels = new GospelScheduler({
     run: async lines => { const t = performance.now(); const g = await runGospel(lines); stats.gospel(performance.now() - t); return g; },
     onGospel: g => {
+      failing = false;
       commandment = g.commandment;
+      gospelBook.push(g);
+      if (gospelBook.length > KEEP_GOSPELS) gospelBook.shift();
+      persist();
       hud.showGospel(g);
       hud.addLog(gospelLogEntry(g, Date.now()), g);
       sound.play('chime');
+    },
+    // one log line per failure streak, not one every retry
+    onFail: n => {
+      if (failing) return;
+      failing = true;
+      hud.addLog({ at: Date.now(), source: 'cloud', speech: 'The heavens did not answer. The priest will ask again.', events: `gospel request failed · ${n} priest lines wait for the retry` });
     },
     isOnline: () => navigator.onLine,
     now: Date.now,

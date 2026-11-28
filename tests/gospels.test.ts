@@ -66,6 +66,28 @@ describe('GospelScheduler', () => {
     expect(sent).toEqual([8]);
   });
 
+  it('reports a failed request so it is not silent', async () => {
+    const fails: number[] = [];
+    const s = new GospelScheduler({ run: async () => { throw new Error('429'); }, onGospel: () => {}, onFail: n => fails.push(n), isOnline: () => true, now: () => 0, rng: () => 0 });
+    for (let i = 0; i < 8; i++) s.record(line(i));
+    await s.tick(); await flush();
+    expect(fails).toEqual([8]);
+  });
+
+  it('gives up on a request that hangs and retries later', async () => {
+    vi.useFakeTimers();
+    try {
+      let t = 0; const fails: number[] = [];
+      const s = new GospelScheduler({ run: () => new Promise<Gospel>(() => {}), onGospel: () => {}, onFail: n => fails.push(n), isOnline: () => true, now: () => t, rng: () => 0 });
+      for (let i = 0; i < 8; i++) s.record(line(i));
+      const p = s.tick();
+      await vi.advanceTimersByTimeAsync(45000);
+      await p;
+      expect(fails).toEqual([8]);
+      expect(s.isRunning()).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+
   it('never runs two requests at once', async () => {
     let release!: () => void;
     const run = vi.fn(() => new Promise<Gospel>(r => { release = () => r(gospel); }));
