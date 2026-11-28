@@ -6,3 +6,4 @@ dist/
 .firebase/
 *-debug.log
 docs/video/audio/
+docs/video/footage/
