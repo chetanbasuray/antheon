@@ -40,7 +40,7 @@ priest keeps speaking, and the chronicles wait for the heavens to return.
   - Scribe: `InferenceMode.ONLY_IN_CLOUD` with its own schema; the monument is picked from a fixed enum so the game can always draw it.
 - **App Check** with reCAPTCHA Enterprise (debug token locally), **Firebase Hosting**.
 - Synthesised Web Audio sound (no audio files), with a remembered mute.
-- Vitest unit tests (87) for the gesture detector, the coalescing priest queue and quota guard, the gospel and era schedulers and their offline queues, the HUD, reply validation, the colony simulation and save files.
+- Vitest unit tests (89) for the gesture detector, the coalescing priest queue and quota guard, the gospel and era schedulers and their offline queues, the HUD, reply validation, the colony simulation and save files.
 
 ## Why hybrid
 

@@ -1,0 +1,42 @@
+# Antheon video script (draft for approval)
+
+Narrator: a nature-show host who is also the god. Voice: the author's Chatterbox clone (say so in the Devpost text).
+Target length: about 2:10. Music: playful, whimsical, ducked under the voice.
+**Footage** is what you record in Chrome. **Animation** is what we add in Canva on top.
+
+| # | Time | Footage | Animation | Narration |
+|---|------|---------|-----------|-----------|
+| 1 | 0:00 | Close-up: ants crowding toward the cursor | Slow zoom, a "🔍 Formica religiosa" nature-doc caption | Here we have the common garden ant, going about its humble business. And as of this week, it has found religion. |
+| 2 | 0:08 | Cursor hovers, ants worship | Gold halo pops on the cursor | Its god is my mouse cursor. |
+| 3 | 0:11 | Title card | Icon drops in and bounces, "Antheon" types on | Welcome to Antheon. |
+| 4 | 0:14 | Shake the cursor hard, ants scatter | Screen shake, "!!!" stickers | Shake it, and they run for their lives. |
+| 5 | 0:19 | Rest the cursor, ants pray | Little "zzz / 🙏" floats | Rest it, and they pray. |
+| 6 | 0:23 | Click one ant, mourning line appears | Tiny tombstone sticker, sad trombone sting under music | Click one, and the colony mourns. I'm told I'm a merciful god. |
+| 7 | 0:31 | Priest log on the right filling with 🧠 lines | Arrow to the 🧠 badge | Every move I make is an omen, and somebody has to explain it. That job belongs to the High Priest. |
+| 8 | 0:40 | Hybrid meter close-up | Laptop icon with "no server" stamp; meter share number circled | The priest is Gemini Nano, running right here in Chrome, on my own laptop. He answers in about a second, and the colony does what he says. Look at the meter. Almost every word he speaks never leaves this machine. |
+| 9 | 0:56 | Type "BRING ME SUGAR" at the Sky Altar, tablets fall | Text typed in big letters, thud on landing | When I speak at the Sky Altar, my words fall from the heavens as stone tablets. |
+| 10 | 1:04 | Drag a heart in the sky, sigil glows, priest line | Heart outline traced, "👀" reaction | Draw a sign in the sky, and the priest reads it as an omen. I drew a heart. They took it very personally. |
+| 11 | 1:14 | Gospel banner falls, click it, scroll opens | Lines fly up from the log into a cloud, then a scroll drops back down | But a priest who talks this much needs an editor. Every ten lines or so, his sermons float up to the cloud, where a bigger Gemini turns them into a gospel. It falls back down with a commandment, and the priest starts preaching it. Small model on the ground. Big model in the sky. One religion. |
+| 12 | 1:37 | Press E, chronicle scroll, ants build the monument | Time-lapse speed lines on the building | Every five minutes, the cloud scribes write down the history of the age. Then they hand the ants a monument to build. Tonight, it's a pyramid made of crumbs. |
+| 13 | 1:50 | Turn wifi off: night sky, offline banner, priest still talking | Wifi icon crossed out, moon rises | And if the internet goes down? Night falls on the colony, and the scribes wait for the sky to return. The priest keeps preaching, because he never needed the cloud to begin with. |
+| 14 | 2:03 | Wide shot of the colony, then end card | End card: icon, live URL, repo URL, "Built with Firebase A.I. Logic" | Antheon. The local model keeps the faith, and the cloud writes the scripture. Play it in desktop Chrome. And please, be gentle with the cursor. |
+
+## Sample take before anything else
+
+The three hardest lines, voiced first so you can judge the clone:
+
+1. Scene 1: "Here we have the common garden ant, going about its humble business. And as of this week, it has found religion."
+2. Scene 11 ending: "Small model on the ground. Big model in the sky. One religion."
+3. Scene 8: "The priest is Gemini Nano, running right here in Chrome, on my own laptop."
+
+## Shot list for your recording (desktop Chrome, live site)
+
+Record at 1920×1080 with `?era=60`, on-device model ready, a fresh colony (New colony button). One long take is fine; I cut it.
+
+1. Hover near the ants for 10 s, then shake hard, then rest still for 10 s.
+2. Click one ant.
+3. Type BRING ME SUGAR at the Sky Altar.
+4. Drag a heart in the sky.
+5. Keep playing until a gospel banner falls, click it, read for 5 s, Continue.
+6. Press E, let the chronicle show, Continue, watch the monument go up.
+7. Turn wifi off for 20 s while moving the cursor, then back on.
